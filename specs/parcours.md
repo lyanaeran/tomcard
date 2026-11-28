@@ -125,7 +125,7 @@ remplace les pistes encore ouvertes en §2 pour la Station service et la cadence
   ennemi et une barre de difficulté vide à ×1, pleine à ×5, sans le coefficient écrit. **Deux
   Primes d'un même niveau ont toujours une difficulté différente** (nombre d'ennemis ou
   coefficient). Niveaux 2 à 5 : 1 ou 2 ennemis, jusqu'à ×2 ; ensuite
-  1 à 3 ennemis, jusqu'à ×3. **Implémenté** (combat.md §13.4, `deroulement.difficultes_niveau` /
+  1 à 3 ennemis, jusqu'à ×3 ; il y a toujours une Prime à ×1 parmi celles proposées. **Implémenté** (combat.md §13.4, `deroulement.difficultes_niveau` /
   `choisir_etape`). Après le niveau 10 : à définir (`specs/refonte-ennemis.md`)
 - **Doublons de modules autorisés** (remplace la piste "interdire les doublons" de §5) : posséder
   déjà des exemplaires d'un module **augmente son poids au tirage** lors d'un prochain choix de

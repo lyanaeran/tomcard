@@ -29,7 +29,7 @@ ENTETE = """# Proposition de refonte des ennemis — tableau généré
 """
 
 COLONNES = [
-    "État", "Nom", "Cases", "PV", "Valeurs", "Cycle d'actions", "Tours 1 à 6", "×1,5 (tour 1)", "×2 (tour 1)",
+    "État", "Nom", "Cases", "Fuit", "PV", "Valeurs", "Cycle d'actions", "Tours 1 à 6", "×1,5 (tour 1)", "×2 (tour 1)",
     "Avant", "Mécanique nouvelle ✱",
 ]
 ETATS = {"modifie": "modifié", "nouveau": "**nouveau**", "inchange": "inchangé"}
@@ -84,7 +84,7 @@ def tableau_markdown(fichier_json: Path = FICHIER_JSON) -> str:
     lignes = ["| " + " | ".join(COLONNES) + " |", "|" + "|".join("---" for _ in COLONNES) + "|"]
     for ennemi in ennemis:
         valeurs = [
-            ETATS[ennemi["etat"]], ennemi["nom"], ennemi.get("emplacements", 1), ennemi["pv"],
+            ETATS[ennemi["etat"]], ennemi["nom"], ennemi.get("emplacements", 1), "oui" if ennemi.get("fuit") else "—", ennemi["pv"],
             "<br>".join(_valeur(nom, v) for nom, v in ennemi["valeurs"].items()),
             "<br>".join(_etape(n, etape) for n, etape in enumerate(ennemi["actions"], start=1)),
             "<br>".join(

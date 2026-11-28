@@ -45,6 +45,10 @@ class EtatCombat(Enum):
     DEFAITE = auto()
 
 
+# Tour a partir duquel les ennemis qui fuient (Ennemi.fuit) partent s'ils sont les derniers en vie,
+# a la fin du tour ennemi (decision utilisateur du 2026-11-28)
+TOUR_DE_FUITE = 10
+
 class NatureEvenement(Enum):
     """Ce qu'enregistre une entree du journal (des faits, sans texte affiche)."""
 
@@ -74,6 +78,8 @@ class NatureEvenement(Enum):
     # Destruction (cible) ; CARTES_HORS_SERVICE : valeur = nombre de cartes deplacees
     MODULE_DETRUIT = auto()
     ENNEMI_DETRUIT = auto()
+    # Un ennemi prend la fuite (cible) : il quitte le combat sans etre detruit
+    FUITE = auto()
     CARTES_HORS_SERVICE = auto()
     VICTOIRE = auto()
     DEFAITE = auto()
@@ -262,6 +268,9 @@ class Combat:
             if not self.en_cours:
                 return
         self._tour_ennemi()
+        if not self.en_cours:
+            return
+        self._fuite_eventuelle()
         if not self.en_cours:
             return
         for module in self.vaisseau.modules_vivants():
@@ -543,6 +552,19 @@ class Combat:
                 self._noter(NatureEvenement.DEFAITE)
             return
         self._noter(NatureEvenement.ENNEMI_DETRUIT, cible=entite)
+        self._verifier_victoire()
+
+    def _fuite_eventuelle(self) -> None:
+        """A partir du tour TOUR_DE_FUITE, s'il ne reste que des ennemis qui fuient (Le Mecano,
+        Petit Jean), ils prennent la fuite et le combat est gagne (decision utilisateur du
+        2026-11-28) ; ils ne sont pas detruits et ne rapportent donc pas d'Argent."""
+        vivants = self.flotte.ennemis_vivants()
+        if self.tour < TOUR_DE_FUITE or not vivants or not all(ennemi.fuit for ennemi in vivants):
+            return
+        for ennemi in vivants:
+            ennemi.en_fuite = True
+            ennemi.statuts = Statuts()
+            self._noter(NatureEvenement.FUITE, cible=ennemi)
         self._verifier_victoire()
 
     def _verifier_victoire(self) -> bool:

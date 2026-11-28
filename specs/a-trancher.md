@@ -86,6 +86,9 @@ cartes (§7) et la boucle de récompenses (§2.1, §6) stabilisés.
   intensité (bouclier, incendie, renvoi, leurre) le sont (combat.md §3.5). Réflexion d'origine,
   en partie dépassée, avec des pistes encore ouvertes (boucliers à seuil et à plafond) :
   [refonte-buffs-debuffs.md](refonte-buffs-debuffs.md)
+- **Aide en combat** (demande de l'utilisateur, 2026-11-28) : expliquer les mécaniques **présentes
+  dans le combat en cours** (statuts qui baissent de 1 par tour, Renvoi, Verrouillage, Surcharge,
+  lancements, fuite…), par exemple un bouton d'aide qui n'affiche que ce qui sert dans ce combat
 - **Nouveaux ennemis** : par exemple un ennemi qui vise le module principal, qui pose de
   l'incendie ou un debuff sur le joueur
 - **Modules secondaires sacrifiables** : la règle est codée (seuls les PV du principal

@@ -33,6 +33,7 @@
       "image": "assets/ennemis/petit_jean.png",
       "taille": "S",
       "placement": "PROTECTEUR_AVANT",
+      "fuit": true,
       "pv": 45,
       "valeurs": {
         "degats": { "base": 1 },
@@ -67,7 +68,7 @@
       "pv": 25,
       "valeurs": {
         "degats": { "base": 1 },
-        "renvoi": { "base": 3, "augmentation": 1, "tous_les": 3 }
+        "renvoi": { "base": 2, "augmentation": 1, "tous_les": 3 }
       },
       "actions": [
         [
@@ -169,6 +170,7 @@
       "nom": "Le Mécano",
       "image": "assets/ennemis/le_mecano.png",
       "taille": "S",
+      "fuit": true,
       "pv": 25,
       "valeurs": {
         "reparation": { "base": 5, "augmentation": 1, "tous_les": 3 }

@@ -35,7 +35,7 @@ from src.gameplay.statut import Encaissement, Statut, Statuts
 FICHIER_ENNEMIS = Path(__file__).resolve().parents[2] / "config" / "ennemis.json"
 
 # Cles autorisees dans config/ennemis.json : une cle inconnue est refusee au chargement
-CLES_ENNEMI = {"id", "nom", "image", "taille", "emplacements", "placement", "pv", "valeurs", "actions"}
+CLES_ENNEMI = {"id", "nom", "image", "taille", "emplacements", "placement", "pv", "valeurs", "actions", "fuit"}
 CLES_VALEUR = {"base", "augmentation", "tous_les"}
 CLES_EFFET = {"nature", "valeur", "cible", "repetitions"}
 
@@ -194,6 +194,9 @@ class Ennemi:
     emplacements: int = 1
     # Ligne preferee, None si indifferent
     placement: PlacementEnnemi | None = None
+    # Fuit s'il ne reste que des ennemis qui fuient, a partir du tour TOUR_DE_FUITE du combat
+    # (Le Mecano, Petit Jean : decision utilisateur du 2026-11-28, contre les combats sans fin)
+    fuit: bool = False
 
     # --- Etat en combat : sur la copie de combat seulement ---
 
@@ -207,6 +210,8 @@ class Ennemi:
     etape: int = 0
     # Statuts en cours (bouclier, incendie, renvoi...), partages avec les modules (statut.py)
     statuts: Statuts = field(default_factory=Statuts)
+    # A pris la fuite : il n'est plus en jeu, mais n'est pas detruit (il ne rapporte pas d'Argent)
+    en_fuite: bool = False
 
     def __post_init__(self):
         self.actions = tuple(tuple(etape) for etape in self.actions)
@@ -233,7 +238,7 @@ class Ennemi:
             raise ValueError(f"Ennemi {self.id} : le coefficient doit valoir au moins 1 ({coefficient})")
         pv_max = math.floor(self.pv_base * coefficient)
         return dataclasses.replace(
-            self, coefficient=coefficient, pv_max=pv_max, pv=pv_max, etape=0, statuts=Statuts(),
+            self, coefficient=coefficient, pv_max=pv_max, pv=pv_max, etape=0, statuts=Statuts(), en_fuite=False,
         )
 
     # --- Valeurs et cycle ---
@@ -310,6 +315,7 @@ class Ennemi:
                 taille=entree.get("taille", "S"),
                 emplacements=entree.get("emplacements", 1),
                 placement=PlacementEnnemi[placement] if placement else None,
+                fuit=entree.get("fuit", False),
             )
         except KeyError as erreur:
             raise ValueError(f"{ennemi} : cle manquante ou inconnue {erreur}") from erreur

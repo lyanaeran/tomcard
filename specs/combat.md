@@ -117,7 +117,7 @@ Bouclier, incendie, renvoi et leurre sont gérés **ensemble**, de la même faç
 |---|---|---|---|
 | **Bouclier** | Addition | −1 par tour | Absorbe les dégâts avant les PV (5 de bouclier, attaque de 7 : 2 PV perdus) |
 | **Incendie** | Addition | −1 par tour | Inflige son intensité en dégâts à la fin du tour, avant la baisse |
-| **Renvoi** | Addition | Tour suivant (disparaît entièrement) | Renvoie à l'attaquant les dégâts reçus jusqu'à son intensité, qui diminue d'autant ; l'entité encaisse le reste |
+| **Renvoi** | Addition | −1 par tour (décision utilisateur du 2026-11-28 ; il disparaissait avant après un tour) | Renvoie à l'attaquant les dégâts reçus jusqu'à son intensité, qui diminue d'autant ; l'entité encaisse le reste |
 | **Leurre** | Remplacement (non cumulable) | Consommation | Annule entièrement la prochaine attaque reçue, puis disparaît |
 | **Surcharge** | Addition | −1 par tour, sauf si elle est **figée** (Lanceur incandescent) jusqu'à la fin du combat ; les nouvelles poses s'ajoutent toujours | Portée par le **module principal** : +intensité aux dégâts de **chaque coup** des cartes du joueur, quel que soit leur module (chaque cible d'une zone, chaque lancement). Pas sur l'incendie ni sur les dégâts renvoyés. Codée le 2026-11-25 (décisions du 2026-11-16 et du 2026-11-25) |
 | **Verrouillage** | Addition | −1 par tour (à la fin du tour du joueur, avec les autres statuts de l'ennemi) | Porté par un **ennemi** : +intensité aux dégâts de **chaque coup de carte** qu'il reçoit (chaque lancement, chaque coup d'une zone). Pas sur l'incendie ni sur les dégâts renvoyés ; il n'est pas consommé par les coups. Posé à 2 pendant le tour 1 : +2 au tour 1, +1 au tour 2, puis il disparaît. Codé le 2026-11-25, lot 4 (décision du 2026-11-18) |
@@ -146,8 +146,7 @@ entité baissent **ensemble**, à ce moment-là, Surcharge et Verrouillage compr
 
 1. **L'incendie frappe** de son intensité, **absorbé par le bouclier** (jamais renvoyé ni annulé
    par le leurre).
-2. Chaque statut **s'éteint selon sa règle** : bouclier et incendie −1, renvoi retiré, leurre
-   inchangé.
+2. Chaque statut **s'éteint selon sa règle** : bouclier, incendie et renvoi −1, leurre inchangé.
 
 #### 3.5.3 Lien avec les cartes
 
@@ -405,21 +404,25 @@ Valeurs de base du 2026-11-28 (`specs/refonte-ennemis.md`, décisions utilisateu
 |---|---|---|---|
 | Pat le Pirate | 25 | dégâts 3 (+1 / 3 tours) | ① attaque le plus proche |
 | Le nettoyeur | 10 | dégâts 3 (+1 / 3 tours) | ① attaque le plus proche ×2 (« fragile mais dangereux ») |
-| Petit Jean | 45 | dégâts 1, bouclier 4 | ① attaque + bouclier sur soi ② attaque |
+| Petit Jean | 45 | dégâts 1, bouclier 4 ; **fuit** | ① attaque + bouclier sur soi ② attaque |
 | Le puzzle | 25 | dégâts 2 (+1 / 3 tours) | ① attaque tous les modules |
-| Miroir | 25 | dégâts 1, renvoi 3 (+1 / 3 tours) | ① attaque + renvoi sur un allié avant (lui-même s'il est seul) |
+| Miroir | 25 | dégâts 1, renvoi 2 (+1 / 3 tours) | ① attaque + renvoi sur un allié avant (lui-même s'il est seul) |
 | La Mèche | 15 | dégâts 1 (+2 / tour) | ① attaque le plus proche (1, 3, 5, 7…) |
 | Le Gros Canon | 20 | dégâts 10 (+1 / tour), bouclier 6 | ① bouclier sur soi ② se prépare ③ attaque le plus proche (12 au premier tir) |
 | Le Tireur d'élite | 20 | dégâts 3 (+1 / 3 tours) | ① attaque le module principal |
 | Le Saboteur | 20 | verrouillage 2 (+1 / 3 tours) | ① Verrouillage sur le module le plus proche |
 | L'Incendiaire | 20 | incendie 2 (+1 / 3 tours) | ① Incendie sur le module le plus proche |
-| Le Mécano | 25 | réparation 5 (+1 / 3 tours) | ① répare l'allié le plus abîmé |
+| Le Mécano | 25 | réparation 5 (+1 / 3 tours) ; **fuit** | ① répare l'allié le plus abîmé |
 | Le Boss des pirates (M, 2 cases) | 150 | dégâts 5 (+2 / 3 tours), bouclier 10 | ① attaque tous ② attaque tous ③ attaque tous + bouclier sur soi |
 
-- **Miroir** (décision utilisateur) : il pose un **renvoi**, valable de la pose jusqu'à la fin du
-  tour du joueur suivant ; plusieurs renvois s'additionnent. Le renvoi est un **stock pour le
-  tour** qui diminue à chaque coup renvoyé (interprétation à valider) ; l'incendie n'est jamais
-  renvoyé.
+- **Miroir** (décision utilisateur) : il pose un **renvoi** à chaque tour ennemi ; plusieurs
+  renvois s'additionnent. Le renvoi est un **stock** qui diminue à chaque coup renvoyé, et de 1 à
+  chaque fin de tour (décision du 2026-11-28) ; l'incendie n'est jamais renvoyé.
+- **Fuite** (décision utilisateur du 2026-11-28) : un ennemi qui **fuit** (`"fuit": true` : Le
+  Mécano, Petit Jean) part à la fin du tour ennemi, **à partir du tour 10** (`combat.TOUR_DE_FUITE`),
+  **s'il ne reste que des ennemis qui fuient**. Le combat est alors gagné (carte de récompense
+  comme d'habitude), mais un ennemi en fuite n'est pas détruit et **ne rapporte pas d'Argent**.
+  Journal : « X prend la fuite ».
 - **Valeurs inventées, à régler par simulation** : bouclier 6 de Petit Jean, bouclier 10 du Boss,
   renvoi 5 de Miroir, augmentations de +1 tous les 3 tours. PV et dégâts de base repris des
   premiers ennemis du jeu (eux-mêmes inventés, sauf le Boss : 150 PV, 5 dégâts, +2, donnés par
@@ -434,8 +437,8 @@ Valeurs de base du 2026-11-28 (`specs/refonte-ennemis.md`, décisions utilisateu
   remise parmi les combinaisons, `tirer_difficultes_primes`). Nombre et coefficient sont tirés
   **indépendamment** (décisions utilisateur du
   2026-11-28, `specs/refonte-ennemis.md`) : niveaux 2 à 5, **1 ou 2 ennemis, ×1, ×1,5 ou ×2** ;
-  à partir du niveau 6, **1 à 3 ennemis, ×1,5 à ×3** (borne basse ×1,5 : proposition ; après le
-  niveau 10, provisoirement comme les niveaux 6 à 9). Ennemis tirés au sort parmi ceux à 1 case.
+  à partir du niveau 6, **1 à 3 ennemis, ×1 à ×3** (après le niveau 10, provisoirement comme les
+  niveaux 6 à 9). **Parmi les Primes d'un niveau, il y en a toujours une à ×1**. Ennemis tirés au sort parmi ceux à 1 case.
 - **Boss** (`flotte_boss`) : le Boss des pirates seul, sur les deux cases de la colonne du milieu,
   au niveau 10. Plusieurs boss tirés au sort sont prévus à terme, pas codés.
 - **Astéroïdes** (`flotte_asteroides`, aventures.md §2.5) : 3 ennemis.

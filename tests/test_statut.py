@@ -80,8 +80,8 @@ def test_fin_de_tour_l_incendie_frappe_a_travers_le_bouclier_puis_tout_baisse():
     encaissement = statuts.fin_de_tour()
 
     assert (encaissement.degats, encaissement.absorbes_bouclier, encaissement.degats_pv) == (4, 3, 1)
-    # bouclier vide par l'incendie, incendie -1, renvoi termine, leurre intact
-    assert statuts.intensites == {Statut.INCENDIE: 3, Statut.LEURRE: 1}
+    # bouclier vide par l'incendie, incendie et renvoi -1, leurre intact
+    assert statuts.intensites == {Statut.INCENDIE: 3, Statut.RENVOI: 4, Statut.LEURRE: 1}
 
 
 def test_fin_de_tour_sans_incendie_le_bouclier_baisse_de_un():

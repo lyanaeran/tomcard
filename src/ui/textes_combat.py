@@ -315,6 +315,8 @@ def ligne_journal(evenement: Evenement) -> list[Segment]:
         return [*source, texte(f" : {evenement.valeur} carte(s) piochée(s)")]
     if nature == NatureEvenement.REPETITION:
         return [*source, texte(f" : {evenement.valeur} carte(s) lancée(s) une fois de plus")]
+    if nature == NatureEvenement.FUITE:
+        return [*cible, texte(" prend la fuite")]
     if nature in (NatureEvenement.MODULE_DETRUIT, NatureEvenement.ENNEMI_DETRUIT):
         return [*cible, texte(" détruit")]
     if nature == NatureEvenement.CARTES_HORS_SERVICE:

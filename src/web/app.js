@@ -20,7 +20,7 @@ const DUREE_INFOBULLE_MODULE_MS = 4000;
 // Cache-Control, et Safari iOS garde volontiers une vieille version de ces
 // fichiers en cache malgre un rechargement simple. A incrementer a chaque
 // modification de app.js/bridge.py qui change le contrat entre les deux.
-const VERSION_CACHE = "115";
+const VERSION_CACHE = "116";
 
 // Emplacements des 4 modules equipes, mesures sur assets/modules/principal.png
 // (978x965) - memes reperes que _EMPLACEMENTS_MODULES_IMAGE dans
@@ -321,6 +321,8 @@ function construireLigneJournal(evenement) {
         case "REPETITION":
             return `${source}${texte(` : ${evenement.valeur} carte(s) lancée(s) une fois de plus`)}`;
         case "MODULE_DETRUIT":
+        case "FUITE":
+            return `${cible}${texte(" prend la fuite")}`;
         case "ENNEMI_DETRUIT":
             return `${cible}${texte(" détruit")}`;
         case "CARTES_HORS_SERVICE":

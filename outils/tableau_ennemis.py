@@ -22,11 +22,12 @@ ENTETE = """# Ennemis (refonte) — tableau généré
 >
 > Valeurs : base, puis augmentation et rythme (« +1 / 3 tours » : +1 aux tours 4, 7, 10…), avant
 > coefficient de difficulté. Cycle : une étape par tour ennemi, retour à la première après la
-> dernière.
+> dernière. Fuit : l'ennemi part s'il ne reste que des ennemis qui fuient, à partir du tour 10
+> (`combat.TOUR_DE_FUITE`).
 
 """
 
-COLONNES = ["Id", "Nom", "Taille", "Cases", "Placement", "PV", "Valeurs", "Cycle d'actions", "Tours 1 à 6"]
+COLONNES = ["Id", "Nom", "Taille", "Cases", "Placement", "Fuit", "PV", "Valeurs", "Cycle d'actions", "Tours 1 à 6"]
 
 NATURES = {
     "ATTAQUE": "Attaque", "BOUCLIER": "Bouclier", "RENVOI": "Renvoi", "INCENDIE": "Incendie",
@@ -78,7 +79,7 @@ def tableau_markdown(fichier_json: Path = FICHIER_JSON) -> str:
         )
         valeurs = [
             ennemi.id, ennemi.nom, ennemi.taille, str(ennemi.emplacements),
-            ennemi.placement.name if ennemi.placement else "—", str(ennemi.pv_base),
+            ennemi.placement.name if ennemi.placement else "—", "oui" if ennemi.fuit else "—", str(ennemi.pv_base),
             "<br>".join(_valeur(nom, valeur) for nom, valeur in ennemi.valeurs.items()), cycle, _evolution(ennemi),
         ]
         lignes.append("| " + " | ".join(_cellule(valeur) for valeur in valeurs) + " |")

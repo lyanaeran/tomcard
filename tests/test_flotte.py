@@ -22,6 +22,7 @@ from src.gameplay.flotte import (
     flotte_prime,
     placer_ennemis,
     tirer_difficulte_prime,
+    tirer_difficultes_primes,
 )
 from src.gameplay.position import Ligne, Position, Colonne
 
@@ -87,8 +88,17 @@ def test_difficulte_prime_1_ou_2_ennemis_jusqu_a_x2_au_niveau_5_puis_1_a_3_jusqu
     assert {d.nombre_ennemis for d in debut} == set(NOMBRES_ENNEMIS_DEBUT) == {1, 2}
     assert {d.coefficient for d in debut} == set(COEFFICIENTS_DEBUT) == {1, Fraction(3, 2), 2}
     assert {d.nombre_ennemis for d in suite} == set(NOMBRES_ENNEMIS_SUITE) == {1, 2, 3}
-    assert max(d.coefficient for d in suite) == max(COEFFICIENTS_SUITE) == 3
+    assert {d.coefficient for d in suite} == set(COEFFICIENTS_SUITE) == {1, Fraction(3, 2), 2, Fraction(5, 2), 3}
     assert all((d.coefficient * 2).denominator == 1 for d in debut | suite)
+
+
+def test_parmi_les_primes_d_un_niveau_il_y_en_a_toujours_une_a_x1():
+    """Decision utilisateur (2026-11-28) : le joueur a toujours un combat facile possible."""
+    for graine in range(100):
+        for niveau, nombre in ((3, 1), (3, 3), (7, 1), (7, 2), (7, 3)):
+            primes = tirer_difficultes_primes(niveau, nombre, random.Random(graine))
+            assert len(primes) == nombre == len(set(primes))
+            assert any(prime.coefficient == 1 for prime in primes)
 
 
 def test_barre_de_difficulte_vide_a_x1_pleine_a_x5():

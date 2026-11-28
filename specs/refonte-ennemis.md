@@ -73,6 +73,18 @@ et avec les coefficients ×1,5 et ×2). C'est là qu'on modifie les valeurs prop
     texte** (ni description, ni coefficient écrit).
 25. **Les Primes d'un même niveau ont toutes une difficulté différente**, par le nombre d'ennemis ou
     par le coefficient.
+26. **Le Renvoi baisse de 1 par tour**, comme les autres statuts, au lieu de disparaître après un
+    tour (retour de l'utilisateur après ses essais) ; il baisse toujours aussi de ce qu'il renvoie.
+    Valeurs baissées en conséquence : **Miroir pose 2** (+1 tous les 3 tours), **Bouclier
+    réfléchissant 3**, **Bouclier miroir 2**, **Protocole de riposte : Renvoi 3** (bouclier 5
+    inchangé).
+27. **Fuite** : **Le Mécano et Petit Jean fuient** si, **à la fin du tour ennemi du tour 10** ou
+    plus tard, il ne reste plus qu'eux en vie. Le combat est alors **gagné** (carte de récompense
+    comme d'habitude) ; les ennemis qui ont fui **ne rapportent pas d'Argent**. Évite les combats
+    sans fin (Mécano qui se répare, Petit Jean et son bouclier).
+28. **Coefficient** : on garde le coefficient sur les PV et les dégâts. Niveaux 6 à 9 : **×1 à
+    ×3** ; et **il y a toujours au moins une Prime à ×1** parmi les Primes proposées à un niveau,
+    pour que le joueur ait toujours un combat facile possible.
 
 ## 2. Constat (simulation de référence, deck de départ, 30 combats par flotte)
 
@@ -162,7 +174,9 @@ niveau 9** :
 | Niveaux | Ennemis | Coefficient tiré entre |
 |---|---|---|
 | 2 à 5 | 1 ou 2 (une chance sur deux) | ×1, ×1,5 ou **×2** |
-| 6 à 9 | 1, 2 ou 3 | ×1,5 à **×3** (borne basse : proposition) |
+| 6 à 9 | 1, 2 ou 3 | **×1** à **×3** (décision 28) |
+
+Parmi les Primes proposées à un niveau, **il y en a toujours une à ×1** (décision 28).
 | 10 (Boss) | le Boss seul | ×1 (ses valeurs actuelles) |
 | après 10 | à définir | jusqu'à ×5 |
 

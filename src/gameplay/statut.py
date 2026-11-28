@@ -70,7 +70,8 @@ class Statut(Enum):
 REGLES_STATUT = {
     Statut.BOUCLIER: RegleStatut(CumulStatut.ADDITION, ExtinctionStatut.MOINS_UN_PAR_TOUR),
     Statut.INCENDIE: RegleStatut(CumulStatut.ADDITION, ExtinctionStatut.MOINS_UN_PAR_TOUR),
-    Statut.RENVOI: RegleStatut(CumulStatut.ADDITION, ExtinctionStatut.TOUR_SUIVANT),
+    # -1 par tour comme les autres (decision utilisateur du 2026-11-28 ; il disparaissait apres un tour)
+    Statut.RENVOI: RegleStatut(CumulStatut.ADDITION, ExtinctionStatut.MOINS_UN_PAR_TOUR),
     Statut.LEURRE: RegleStatut(CumulStatut.REMPLACEMENT, ExtinctionStatut.CONSOMMATION),
     Statut.SURCHARGE: RegleStatut(CumulStatut.ADDITION, ExtinctionStatut.MOINS_UN_PAR_TOUR),
     Statut.VERROUILLAGE: RegleStatut(CumulStatut.ADDITION, ExtinctionStatut.MOINS_UN_PAR_TOUR),

@@ -60,8 +60,9 @@ class Flotte:
         return list(self._ennemis)
 
     def ennemis_vivants(self) -> list[Ennemi]:
-        """Ennemis vivants dans l'ordre de jeu (decision utilisateur, specs.md 13.2.1)."""
-        return [ennemi for ennemi in self.ennemis if not ennemi.est_detruit()]
+        """Ennemis vivants dans l'ordre de jeu (decision utilisateur, specs.md 13.2.1), sans ceux qui
+        ont pris la fuite."""
+        return [ennemi for ennemi in self.ennemis if not ennemi.est_detruit() and not ennemi.en_fuite]
 
     def ennemis_vivants_de_ligne(self, ligne: Ligne) -> list[Ennemi]:
         return [ennemi for ennemi in self.ennemis_vivants() if any(
@@ -86,7 +87,7 @@ class Flotte:
         return self.cases_de(ennemi)[0].colonne
 
     def est_vide(self) -> bool:
-        """Tous les ennemis sont detruits : victoire."""
+        """Tous les ennemis sont detruits ou en fuite : victoire."""
         return not self.ennemis_vivants()
 
 
@@ -100,8 +101,11 @@ DERNIER_NIVEAU_DEBUT = 5
 NOMBRES_ENNEMIS_DEBUT = (1, 2)
 COEFFICIENTS_DEBUT = (Fraction(1), Fraction(3, 2), Fraction(2))
 NOMBRES_ENNEMIS_SUITE = (1, 2, 3)
-# Borne basse ×1,5 : proposition de l'agent (seul le maximum ×3 est decide)
-COEFFICIENTS_SUITE = (Fraction(3, 2), Fraction(2), Fraction(5, 2), Fraction(3))
+# x1 a x3 (decision utilisateur du 2026-11-28)
+COEFFICIENTS_SUITE = (Fraction(1), Fraction(3, 2), Fraction(2), Fraction(5, 2), Fraction(3))
+# Il y a toujours au moins une Prime a ce coefficient parmi celles d'un niveau (decision
+# utilisateur du 2026-11-28 : le joueur a toujours un combat facile possible)
+COEFFICIENT_GARANTI = Fraction(1)
 # Barre de difficulte affichee au choix du niveau : vide a ×1, pleine a ×5 (decision utilisateur)
 COEFFICIENT_BARRE_PLEINE = Fraction(5)
 # Combat "Affronter les pirates" de l'Aventure Asteroides (specs.md 2.5)
@@ -140,14 +144,24 @@ def difficultes_possibles(niveau: int) -> list[DifficultePrime]:
 
 
 def tirer_difficulte_prime(niveau: int, aleatoire: random.Random) -> DifficultePrime:
-    """Nombre d'ennemis et coefficient d'une Prime de ce niveau, tires independamment."""
-    return tirer_difficultes_primes(niveau, 1, aleatoire)[0]
+    """Nombre d'ennemis et coefficient d'une Prime de ce niveau, tires independamment (sans la
+    garantie d'une Prime facile, qui porte sur les propositions d'un niveau)."""
+    return aleatoire.choice(difficultes_possibles(niveau))
 
 
 def tirer_difficultes_primes(niveau: int, nombre: int, aleatoire: random.Random) -> list[DifficultePrime]:
     """Difficultes de `nombre` Primes proposees au meme niveau, toutes differentes par le nombre
-    d'ennemis ou le coefficient (decision utilisateur, 2026-11-28)."""
-    return aleatoire.sample(difficultes_possibles(niveau), nombre)
+    d'ennemis ou le coefficient, dont au moins une a COEFFICIENT_GARANTI (decisions utilisateur du
+    2026-11-28)."""
+    if nombre == 0:
+        return []
+    possibles = difficultes_possibles(niveau)
+    faciles = [d for d in possibles if d.coefficient == COEFFICIENT_GARANTI]
+    garantie = aleatoire.choice(faciles)
+    autres = aleatoire.sample([d for d in possibles if d != garantie], nombre - 1)
+    tirage = [garantie, *autres]
+    aleatoire.shuffle(tirage)
+    return tirage
 
 
 def ennemis_standard(modeles: dict[str, Ennemi]) -> list[Ennemi]:
