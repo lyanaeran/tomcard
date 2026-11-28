@@ -836,6 +836,18 @@ body {
     border: none;
 }
 
+/* Carte armee en combat : pas au centre (elle cachait les modules et les ennemis a viser,
+   retour utilisateur sur iPhone, 2026-11-28) mais dans le coin bas droit, juste au-dessus de la
+   main, a droite de la flotte ; plus petite, pour laisser voir les cases. */
+#info-carte {
+    top: auto;
+    left: auto;
+    transform: none;
+    right: max(0.5rem, env(safe-area-inset-right));
+    bottom: calc(var(--hauteur-main-estimee) + 0.25rem);
+    width: min(220px, 22vw, calc((100vh - var(--hauteur-main-estimee) - 4rem) / 1.41));
+}
+
 .info-carte-nom {
     font-weight: bold;
     font-size: 1rem;
