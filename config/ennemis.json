@@ -5,9 +5,9 @@
       "nom": "Pat le Pirate",
       "image": "assets/ennemis/pat_le_pirate.png",
       "taille": "S",
-      "pv": 50,
+      "pv": 25,
       "valeurs": {
-        "degats": { "base": 5, "augmentation": 1, "tous_les": 3 }
+        "degats": { "base": 3, "augmentation": 1, "tous_les": 3 }
       },
       "actions": [
         [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE" } ]
@@ -19,9 +19,9 @@
       "image": "assets/ennemis/le_nettoyeur.png",
       "taille": "S",
       "placement": "PROTEGE_ARRIERE",
-      "pv": 25,
+      "pv": 10,
       "valeurs": {
-        "degats": { "base": 7, "augmentation": 1, "tous_les": 3 }
+        "degats": { "base": 3, "augmentation": 1, "tous_les": 3 }
       },
       "actions": [
         [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE", "repetitions": 2 } ]
@@ -33,10 +33,10 @@
       "image": "assets/ennemis/petit_jean.png",
       "taille": "S",
       "placement": "PROTECTEUR_AVANT",
-      "pv": 100,
+      "pv": 45,
       "valeurs": {
-        "degats": { "base": 2, "augmentation": 1, "tous_les": 3 },
-        "bouclier": { "base": 6 }
+        "degats": { "base": 1 },
+        "bouclier": { "base": 4 }
       },
       "actions": [
         [
@@ -51,9 +51,9 @@
       "nom": "Le puzzle",
       "image": "assets/ennemis/le_puzzle.png",
       "taille": "S",
-      "pv": 50,
+      "pv": 25,
       "valeurs": {
-        "degats": { "base": 5, "augmentation": 1, "tous_les": 3 }
+        "degats": { "base": 2, "augmentation": 1, "tous_les": 3 }
       },
       "actions": [
         [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "TOUS_MODULES" } ]
@@ -64,10 +64,10 @@
       "nom": "Miroir",
       "image": "assets/ennemis/miroir.png",
       "taille": "S",
-      "pv": 50,
+      "pv": 25,
       "valeurs": {
-        "degats": { "base": 2, "augmentation": 1, "tous_les": 3 },
-        "renvoi": { "base": 5 }
+        "degats": { "base": 1 },
+        "renvoi": { "base": 3, "augmentation": 1, "tous_les": 3 }
       },
       "actions": [
         [

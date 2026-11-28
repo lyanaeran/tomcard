@@ -12,9 +12,9 @@
 
 | Id | Nom | Taille | Cases | Placement | PV | Valeurs | Cycle d'actions | Tours 1 à 6 |
 |---|---|---|---|---|---|---|---|---|
-| ENM_PAT_LE_PIRATE | Pat le Pirate | S | 1 | — | 50 | degats 5 (+1 / 3 tours) | 1. Attaque {degats}, le plus proche | degats : 5, 5, 5, 6, 6, 6 |
-| ENM_LE_NETTOYEUR | Le nettoyeur | S | 1 | PROTEGE_ARRIERE | 25 | degats 7 (+1 / 3 tours) | 1. Attaque {degats} ×2, le plus proche | degats : 7, 7, 7, 8, 8, 8 |
-| ENM_PETIT_JEAN | Petit Jean | S | 1 | PROTECTEUR_AVANT | 100 | degats 2 (+1 / 3 tours)<br>bouclier 6 | 1. Attaque {degats}, le plus proche + Bouclier {bouclier}, soi-même<br>2. Attaque {degats}, le plus proche | degats : 2, 2, 2, 3, 3, 3<br>bouclier : 6, 6, 6, 6, 6, 6 |
-| ENM_LE_PUZZLE | Le puzzle | S | 1 | — | 50 | degats 5 (+1 / 3 tours) | 1. Attaque {degats}, tous les modules | degats : 5, 5, 5, 6, 6, 6 |
-| ENM_MIROIR | Miroir | S | 1 | — | 50 | degats 2 (+1 / 3 tours)<br>renvoi 5 | 1. Attaque {degats}, le plus proche + Renvoi {renvoi}, un allié avant, sinon arrière | degats : 2, 2, 2, 3, 3, 3<br>renvoi : 5, 5, 5, 5, 5, 5 |
+| ENM_PAT_LE_PIRATE | Pat le Pirate | S | 1 | — | 25 | degats 3 (+1 / 3 tours) | 1. Attaque {degats}, le plus proche | degats : 3, 3, 3, 4, 4, 4 |
+| ENM_LE_NETTOYEUR | Le nettoyeur | S | 1 | PROTEGE_ARRIERE | 10 | degats 3 (+1 / 3 tours) | 1. Attaque {degats} ×2, le plus proche | degats : 3, 3, 3, 4, 4, 4 |
+| ENM_PETIT_JEAN | Petit Jean | S | 1 | PROTECTEUR_AVANT | 45 | degats 1<br>bouclier 4 | 1. Attaque {degats}, le plus proche + Bouclier {bouclier}, soi-même<br>2. Attaque {degats}, le plus proche | degats : 1, 1, 1, 1, 1, 1<br>bouclier : 4, 4, 4, 4, 4, 4 |
+| ENM_LE_PUZZLE | Le puzzle | S | 1 | — | 25 | degats 2 (+1 / 3 tours) | 1. Attaque {degats}, tous les modules | degats : 2, 2, 2, 3, 3, 3 |
+| ENM_MIROIR | Miroir | S | 1 | — | 25 | degats 1<br>renvoi 3 (+1 / 3 tours) | 1. Attaque {degats}, le plus proche + Renvoi {renvoi}, un allié avant, sinon arrière | degats : 1, 1, 1, 1, 1, 1<br>renvoi : 3, 3, 3, 4, 4, 4 |
 | ENM_BOSS_PIRATES | Le Boss des pirates | M | 2 | — | 150 | degats 5 (+2 / 3 tours)<br>bouclier 10 | 1. Attaque {degats}, tous les modules<br>2. Attaque {degats}, tous les modules<br>3. Attaque {degats}, tous les modules + Bouclier {bouclier}, soi-même | degats : 5, 5, 5, 7, 7, 7<br>bouclier : 10, 10, 10, 10, 10, 10 |

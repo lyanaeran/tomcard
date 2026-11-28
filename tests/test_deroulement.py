@@ -73,6 +73,33 @@ def test_propositions_niveau_deterministes_pour_une_meme_partie():
     assert deroulement.propositions_niveau(partie) == deroulement.propositions_niveau(partie)
 
 
+def test_chaque_prime_proposee_a_sa_difficulte_et_les_autres_aucune():
+    partie = _partie_au_niveau_2()
+    for niveau in range(2, 10):
+        partie.niveau = niveau
+        propositions = deroulement.propositions_niveau(partie)
+        difficultes = deroulement.difficultes_niveau(partie)
+
+        assert difficultes == deroulement.difficultes_niveau(partie)  # deterministes
+        assert [d is not None for d in difficultes] == [p == TypeEtape.PRIME for p in propositions]
+
+
+def test_choisir_une_prime_note_sa_difficulte_pour_le_combat():
+    partie = _partie_au_niveau_2()
+    # Premier niveau qui propose une Prime
+    while TypeEtape.PRIME not in deroulement.propositions_niveau(partie):
+        partie.niveau += 1
+    niveau = partie.niveau
+    index = deroulement.propositions_niveau(partie).index(TypeEtape.PRIME)
+    difficulte = deroulement.difficultes_niveau(partie)[index]
+
+    assert deroulement.choisir_etape(partie, index, random.Random(1)) == Ecran.COMBAT
+    assert partie.niveau == niveau and partie.prime == difficulte
+    combat = combat_depuis_partie(partie, random.Random(1))
+    assert len(combat.flotte.ennemis) == difficulte.nombre_ennemis
+    assert {ennemi.coefficient for ennemi in combat.flotte.ennemis} == {difficulte.coefficient}
+
+
 def test_ecran_pour_etape():
     aleatoire = random.Random(3)
     assert deroulement.ecran_pour_etape(TypeEtape.PRIME, aleatoire) == Ecran.COMBAT

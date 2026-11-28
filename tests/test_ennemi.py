@@ -6,6 +6,8 @@ config/ennemis.json.
 import json
 from fractions import Fraction
 
+from pathlib import Path
+
 import pytest
 
 from src.gameplay.ennemi import (
@@ -13,6 +15,9 @@ from src.gameplay.ennemi import (
     charger_ennemis,
 )
 from src.gameplay.statut import Statut
+
+# Ennemis figes pour les tests de mecanique (pas les valeurs reglables de config/ennemis.json)
+ENNEMIS_MECANIQUE = Path(__file__).parent / "donnees" / "ennemis_mecanique.json"
 
 
 def _entree(id_ennemi: str) -> dict:
@@ -22,7 +27,7 @@ def _entree(id_ennemi: str) -> dict:
 
 
 def _en_combat(id_ennemi: str, coefficient=1) -> Ennemi:
-    return charger_ennemis()[id_ennemi].pour_combat(coefficient)
+    return charger_ennemis(ENNEMIS_MECANIQUE)[id_ennemi].pour_combat(coefficient)
 
 
 # --- config/ennemis.json ---
@@ -76,7 +81,7 @@ def test_les_valeurs_montent_au_fil_des_tours():
 
 
 def test_le_modele_n_est_jamais_modifie_par_le_combat():
-    modele = charger_ennemis()["ENM_PETIT_JEAN"]
+    modele = charger_ennemis(ENNEMIS_MECANIQUE)["ENM_PETIT_JEAN"]
     combat = modele.pour_combat(2)
     combat.subir_degats(30)
     combat.statuts.ajouter(Statut.BOUCLIER, 6)

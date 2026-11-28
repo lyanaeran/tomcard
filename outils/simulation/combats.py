@@ -27,7 +27,7 @@ from src.gameplay.carte import RareteCarte, charger_cartes
 from src.gameplay.combat import Combat, EtatCombat, NatureEvenement
 from src.gameplay.deck import TAILLE_MAIN_MAX, deck_de_depart
 from src.gameplay.ennemi import NatureEffetEnnemi, charger_ennemis
-from src.gameplay.flotte import ID_BOSS, Flotte, flotte_boss, placer_ennemis
+from src.gameplay.flotte import ID_BOSS, Flotte, flotte_boss, placer_ennemis, tirer_difficulte_prime
 from src.gameplay.module import charger_modules
 
 from outils.simulation.bot import BotAleatoire, BotRecherche, jouer_combat
@@ -72,17 +72,18 @@ def construire_deck(variante: str, aleatoire: random.Random) -> list:
     return deck + [modeles[id_carte].copie(exemplaire_module=modules[id_carte]) for id_carte in ajouts]
 
 
-def construire_flotte(ids_ennemis: tuple[str, ...], aleatoire: random.Random) -> Flotte:
+def construire_flotte(ids_ennemis: tuple[str, ...], aleatoire: random.Random, coefficient=1) -> Flotte:
     """Flotte de ces ennemis, placee comme dans le jeu (flotte.placer_ennemis, flotte_boss)."""
     modeles = charger_ennemis()
     if ids_ennemis == (ID_BOSS,):
         return flotte_boss(modeles)
-    return placer_ennemis([modeles[id_ennemi].pour_combat(1) for id_ennemi in ids_ennemis], aleatoire)
+    return placer_ennemis([modeles[id_ennemi].pour_combat(coefficient) for id_ennemi in ids_ennemis], aleatoire)
 
 
 def construire_combat(
     variante: str, ids_ennemis: tuple[str, ...], graine: int, pv_principal: int | None = None,
     valeurs_cartes: dict[str, dict[str, int]] | None = None, cartes_imposees: list[str] | None = None,
+    coefficient=1,
 ) -> Combat:
     """Combat isole ; `pv_principal` : PV du principal au debut (pleins par defaut) ;
     `valeurs_cartes` : variante de valeurs de cartes pour un essai, ex. {"CRT_10": {"bouclier": 4}},
@@ -107,7 +108,7 @@ def construire_combat(
         ]
     for carte in deck:
         carte.valeurs.update((valeurs_cartes or {}).get(carte.id, {}))
-    return Combat(modules, deck, construire_flotte(ids_ennemis, aleatoire), random.Random(aleatoire.random()))
+    return Combat(modules, deck, construire_flotte(ids_ennemis, aleatoire, coefficient), random.Random(aleatoire.random()))
 
 
 # --- Invariants (robustesse) ---
@@ -246,10 +247,15 @@ def simuler_enchainement(graine: int) -> dict:
     try:
         for niveau in NIVEAUX:
             if niveau == 10:
-                flotte = (ID_BOSS,)
+                flotte, coefficient = (ID_BOSS,), 1
             else:
-                flotte = tuple(aleatoire.choice(ENNEMIS_STANDARD) for _ in range(1 if niveau <= 5 else 2))
-            combat = construire_combat("depart" if niveau <= 5 else "etoffe", flotte, graine * 100 + niveau, pv)
+                # Difficulte tiree comme une Prime du jeu (flotte.tirer_difficulte_prime)
+                difficulte = tirer_difficulte_prime(niveau, aleatoire)
+                flotte = tuple(aleatoire.choice(ENNEMIS_STANDARD) for _ in range(difficulte.nombre_ennemis))
+                coefficient = difficulte.coefficient
+            combat = construire_combat(
+                "depart" if niveau <= 5 else "etoffe", flotte, graine * 100 + niveau, pv, coefficient=coefficient,
+            )
             controle = Controle(combat)
             stats = jouer_combat(combat, BotRecherche(random.Random(graine * 100 + niveau)), controle)
             for violation in controle.violations:

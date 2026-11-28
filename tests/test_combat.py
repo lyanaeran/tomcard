@@ -6,6 +6,8 @@ Vaisseau de test : principal M1 (60 PV, base) et Lanceur de missiles M2 (20 PV, 
 
 import random
 
+from pathlib import Path
+
 import pytest
 
 from src.gameplay.carte import Carte, CategorieCarte, CibleCarte, Effet, NatureEffet, charger_cartes
@@ -27,14 +29,17 @@ CARTES = charger_cartes()
 # Valeur de la carte Bouclier (CRT_10), lue dans config/cartes.json pour suivre les reglages
 BOUCLIER_CARTE = CARTES["CRT_10"].valeurs["bouclier"]
 
+# Ennemis figes pour les tests de mecanique (pas les valeurs reglables de config/ennemis.json)
+ENNEMIS_MECANIQUE = Path(__file__).parent / "donnees" / "ennemis_mecanique.json"
+
 
 def _ennemi(id_ennemi="ENM_PAT_LE_PIRATE", coefficient=1):
-    return charger_ennemis()[id_ennemi].pour_combat(coefficient)
+    return charger_ennemis(ENNEMIS_MECANIQUE)[id_ennemi].pour_combat(coefficient)
 
 
 def _ennemis_une_case():
     """Un exemplaire de combat de chaque ennemi sur une seule case."""
-    return [modele.pour_combat() for modele in charger_ennemis().values() if modele.emplacements == 1]
+    return [modele.pour_combat() for modele in charger_ennemis(ENNEMIS_MECANIQUE).values() if modele.emplacements == 1]
 
 
 def _carte(id_carte, module="M1"):

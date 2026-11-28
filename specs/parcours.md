@@ -29,8 +29,9 @@ sections : [specs.md](specs.md).*
 ### 2.1 Argent et récompenses de combat
 
 - Après chaque combat gagné, le joueur gagne de l'**Argent**, ressource de run distincte de
-  l'Électricité (combat.md §3.3) : **5 €** par ennemi détruit (`ARGENT_PAR_ENNEMI_TUE`,
-  `partie.gagner_argent_combat`). Une partie démarre avec **7 €** (`ARGENT_DEPART`). Montants
+  l'Électricité (combat.md §3.3) : **5 € par ennemi détruit, multiplié par son coefficient de
+  difficulté**, arrondi au plus proche (`ARGENT_PAR_ENNEMI_TUE`, `partie.gagner_argent_combat` ;
+  décision utilisateur du 2026-11-28 : 2 ennemis à ×1,5 = 15 €). Une partie démarre avec **7 €** (`ARGENT_DEPART`). Montants
   inventés, à ajuster.
 - Il gagne aussi une **carte**, garantie : une candidate par module équipé, ou Passer
   (modules-cartes.md §6).
@@ -118,11 +119,12 @@ remplace les pistes encore ouvertes en §2 pour la Station service et la cadence
   - 1/30 **Planète commerciale**
   - 1/10 **Aventure**
   - Reste (5/6) **Prime** (combat)
-- **Nombre d'ennemis en Prime** : 1 seul ennemi jusqu'au niveau 5, puis 2 à partir du niveau 6 —
-  s'ajoute au système de tailles S/M/L existant (§3.2, deux axes de difficulté indépendants), ne le
-  remplace pas. **Implémenté** (`flotte.flotte_prime`/`nombre_ennemis_prime`, §13.4), de
-  même que la composition fixe du Boss (§13.4). Progression au-delà de 2 (après le niveau 10 ?)
-  pas encore définie
+- **Difficulté d'une Prime** (décisions utilisateur du 2026-11-28, remplace « 1 ennemi jusqu'au
+  niveau 5, puis 2 ») : **nombre d'ennemis et coefficient** tirés avec les propositions et
+  **affichés au choix du niveau** (une petite tête de mort par ennemi, une barre de difficulté vide
+  à ×1 et pleine à ×5, le coefficient écrit). Niveaux 2 à 5 : 1 ou 2 ennemis, jusqu'à ×2 ; ensuite
+  1 à 3 ennemis, jusqu'à ×3. **Implémenté** (combat.md §13.4, `deroulement.difficultes_niveau` /
+  `choisir_etape`). Après le niveau 10 : à définir (`specs/refonte-ennemis.md`)
 - **Doublons de modules autorisés** (remplace la piste "interdire les doublons" de §5) : posséder
   déjà des exemplaires d'un module **augmente son poids au tirage** lors d'un prochain choix de
   module (Niveau 1 ou récompense de Boss) — formule de pondération exacte à définir (§9.1)

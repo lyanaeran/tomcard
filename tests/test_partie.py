@@ -5,6 +5,7 @@ moteur de la refonte (refonte-branchement.md, PR 1).
 
 import json
 import random
+from fractions import Fraction
 
 import pytest
 
@@ -12,7 +13,7 @@ from src.gameplay import partie as partie_module
 from src.gameplay.carte import charger_cartes
 from src.gameplay.combat import Combat, EtatCombat
 from src.gameplay.deck import DECK_DE_DEPART
-from src.gameplay.flotte import ID_BOSS, NOMBRE_ENNEMIS_ASTEROIDES
+from src.gameplay.flotte import ID_BOSS, NOMBRE_ENNEMIS_ASTEROIDES, DifficultePrime
 from src.gameplay.module import charger_modules
 from src.gameplay.partie import (
     ARGENT_DEPART,
@@ -287,15 +288,35 @@ def test_aucun_combat_ne_commence_avec_un_principal_detruit():
         combat_aventure_asteroides(partie, random.Random(1))
 
 
-@pytest.mark.parametrize("niveau, nombre", [(2, 1), (5, 1), (6, 2), (9, 2)])
-def test_flotte_prime_selon_le_niveau(niveau, nombre):
+@pytest.mark.parametrize("nombre, coefficient", [(1, Fraction(1)), (2, Fraction(3, 2)), (3, Fraction(3))])
+def test_flotte_prime_selon_la_difficulte_choisie(nombre, coefficient):
     partie = _partie_avec_lanceur()
-    partie.niveau = niveau
+    partie.niveau = 7
+    partie.prime = DifficultePrime(nombre, coefficient)
 
     for graine in range(5):
         combat = combat_depuis_partie(partie, random.Random(graine))
         assert len(combat.flotte.ennemis) == nombre
-        assert all(ennemi.emplacements == 1 and ennemi.coefficient == 1 for ennemi in combat.flotte.ennemis)
+        assert all(ennemi.emplacements == 1 and ennemi.coefficient == coefficient for ennemi in combat.flotte.ennemis)
+
+
+def test_sans_difficulte_notee_la_prime_en_tire_une():
+    """Garde-fou (ancienne sauvegarde, appel direct) : la difficulte est tiree au debut du combat."""
+    partie = _partie_avec_lanceur()
+    partie.niveau = 3
+
+    combat = combat_depuis_partie(partie, random.Random(1))
+
+    assert 1 <= len(combat.flotte.ennemis) <= 2
+
+
+def test_la_difficulte_de_la_prime_est_sauvegardee_puis_oubliee_au_niveau_suivant():
+    partie = _partie_avec_lanceur()
+    partie.prime = DifficultePrime(2, Fraction(3, 2))
+
+    assert partie_depuis_dict(partie_vers_dict(partie)).prime == DifficultePrime(2, Fraction(3, 2))
+    avancer_niveau(partie)
+    assert partie.prime is None
 
 
 def test_flotte_du_boss_au_niveau_10():
@@ -345,12 +366,28 @@ def test_reporter_combat_reporte_seulement_les_pv_du_principal():
 def test_gagner_argent_combat_par_ennemi_detruit():
     partie = _partie_avec_lanceur()
     partie.niveau = 7
+    partie.prime = DifficultePrime(2, Fraction(1))
     combat = combat_depuis_partie(partie, random.Random(1))
     _gagner(combat)
 
     gagner_argent_combat(partie, combat)
 
     assert partie.argent == ARGENT_DEPART + 2 * ARGENT_PAR_ENNEMI_TUE
+
+
+@pytest.mark.parametrize("nombre, coefficient, gain", [(2, Fraction(3, 2), 15), (3, Fraction(3), 45), (1, Fraction(3, 2), 8)])
+def test_l_argent_est_multiplie_par_le_coefficient(nombre, coefficient, gain):
+    """Decision utilisateur (2026-11-28) : 5 par ennemi detruit x coefficient, arrondi au plus
+    proche (1 ennemi a x1,5 : 7,5 -> 8)."""
+    partie = _partie_avec_lanceur()
+    partie.niveau = 7
+    partie.prime = DifficultePrime(nombre, coefficient)
+    combat = combat_depuis_partie(partie, random.Random(1))
+    _gagner(combat)
+
+    gagner_argent_combat(partie, combat)
+
+    assert partie.argent == ARGENT_DEPART + gain
 
 
 def test_le_boss_rapporte_l_argent_d_un_seul_ennemi():

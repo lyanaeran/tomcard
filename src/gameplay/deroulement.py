@@ -14,6 +14,7 @@ from enum import Enum, auto
 
 from src.gameplay.carte import Carte, charger_cartes
 from src.gameplay.combat import Combat, EtatCombat
+from src.gameplay.flotte import DifficultePrime, tirer_difficulte_prime
 from src.gameplay.module import Module, charger_modules
 from src.gameplay.parcours import (
     TypeAventure,
@@ -109,6 +110,24 @@ def resoudre_carte_module(partie: Partie, carte: Carte | None) -> Ecran:
 def propositions_niveau(partie: Partie) -> list[TypeEtape]:
     """Etapes proposees au niveau courant, deterministes pour une graine et un niveau donnes."""
     return tirer_propositions_niveau(partie.niveau, aleatoire_pour_niveau(partie.graine, partie.niveau))
+
+
+def difficultes_niveau(partie: Partie) -> list[DifficultePrime | None]:
+    """Difficulte de chaque proposition du niveau courant (meme ordre que propositions_niveau) :
+    nombre d'ennemis et coefficient pour une Prime, None sinon. Deterministe pour une graine et un
+    niveau donnes, comme les propositions, et tiree a part pour ne pas les changer."""
+    aleatoire = random.Random(f"{partie.graine}:{partie.niveau}:difficulte")
+    return [
+        tirer_difficulte_prime(partie.niveau, aleatoire) if type_etape == TypeEtape.PRIME else None
+        for type_etape in propositions_niveau(partie)
+    ]
+
+
+def choisir_etape(partie: Partie, index: int, aleatoire: random.Random) -> Ecran:
+    """Le joueur choisit la proposition `index` du niveau courant : note la difficulte d'une Prime
+    (partie.prime, utilisee par combat_depuis_partie) et renvoie l'ecran de l'etape."""
+    partie.prime = difficultes_niveau(partie)[index]
+    return ecran_pour_etape(propositions_niveau(partie)[index], aleatoire)
 
 
 def ecran_pour_etape(type_etape: TypeEtape, aleatoire: random.Random) -> Ecran:

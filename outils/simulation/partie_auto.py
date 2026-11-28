@@ -153,7 +153,8 @@ def jouer_partie(
             choix = choix_imposes.get(index_decision, choix)
             resultat.decisions.append((index_decision, options, choix))
             index_decision += 1
-        ecran = deroulement.ecran_pour_etape(TypeEtape[choix], _aleatoire(partie, "aventure"))
+        # Premiere proposition de ce type (pour une Prime : sa difficulte, notee par choisir_etape)
+        ecran = deroulement.choisir_etape(partie, propositions.index(TypeEtape[choix]), _aleatoire(partie, "aventure"))
         resultat.etapes.append(ecran.name)
 
         if ecran == Ecran.COMBAT:

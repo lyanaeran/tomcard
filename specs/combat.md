@@ -335,8 +335,9 @@ Exemple : dégâts 6, +1 tous les 2 tours, coefficient 1,5 → 9, 9, 10, 10, 12 
 
 À la création d'un ennemi de combat (`Ennemi.pour_combat(coefficient)`), un **coefficient ≥ 1**
 multiplie toutes ses valeurs, leurs augmentations et ses **PV**, arrondis à l'inférieur. Les
-rythmes ne sont jamais multipliés. Le parcours utilise pour l'instant le coefficient 1
-(`flotte.COEFFICIENT_PARCOURS`).
+rythmes ne sont jamais multipliés. **Les Primes tirent leur coefficient** avec leur nombre
+d'ennemis (§13.4, décisions utilisateur du 2026-11-28) ; le Boss et les Astéroïdes gardent le
+coefficient 1 (`flotte.COEFFICIENT_PARCOURS`).
 
 #### 13.1.5 Format (`config/ennemis.json`)
 
@@ -391,13 +392,16 @@ tirage au hasard n'est pas annoncée. Affichage : interface.md §8.1.
 
 Valeurs à jour et détail tour par tour : `config/ennemis.md` (généré). Résumé :
 
+Valeurs de base du 2026-11-28 (`specs/refonte-ennemis.md`, décisions utilisateur) : un ennemi
+« facile », pensé pour être affronté à deux dès le niveau 2 ; la difficulté vient du coefficient.
+
 | Ennemi | PV | Valeurs | Cycle |
 |---|---|---|---|
-| Pat le Pirate | 50 | dégâts 5 (+1 / 3 tours) | ① attaque le plus proche |
-| Le nettoyeur | 25 | dégâts 7 (+1 / 3 tours) | ① attaque le plus proche ×2 |
-| Petit Jean | 100 | dégâts 2 (+1 / 3 tours), bouclier 6 | ① attaque + bouclier sur soi ② attaque |
-| Le puzzle | 50 | dégâts 5 (+1 / 3 tours) | ① attaque tous les modules |
-| Miroir | 50 | dégâts 2 (+1 / 3 tours), renvoi 5 | ① attaque + renvoi sur un allié avant (lui-même s'il est seul) |
+| Pat le Pirate | 25 | dégâts 3 (+1 / 3 tours) | ① attaque le plus proche |
+| Le nettoyeur | 10 | dégâts 3 (+1 / 3 tours) | ① attaque le plus proche ×2 (« fragile mais dangereux ») |
+| Petit Jean | 45 | dégâts 1, bouclier 4 | ① attaque + bouclier sur soi ② attaque |
+| Le puzzle | 25 | dégâts 2 (+1 / 3 tours) | ① attaque tous les modules |
+| Miroir | 25 | dégâts 1, renvoi 3 (+1 / 3 tours) | ① attaque + renvoi sur un allié avant (lui-même s'il est seul) |
 | Le Boss des pirates (M, 2 cases) | 150 | dégâts 5 (+2 / 3 tours), bouclier 10 | ① attaque tous ② attaque tous ③ attaque tous + bouclier sur soi |
 
 - **Miroir** (décision utilisateur) : il pose un **renvoi**, valable de la pose jusqu'à la fin du
@@ -411,16 +415,20 @@ Valeurs à jour et détail tour par tour : `config/ennemis.md` (généré). Rés
 
 ### 13.4 Composition des flottes (`flotte.py`)
 
-- **Prime** (`flotte_prime`) : 1 ennemi tiré au sort jusqu'au niveau 5, puis 2 à partir du
-  niveau 6, parmi les ennemis à 1 case.
+- **Prime** (`flotte_prime`) : sa **difficulté** (`DifficultePrime` : nombre d'ennemis et
+  coefficient) est tirée **avec les propositions du niveau** (`deroulement.difficultes_niveau`) et
+  affichée au choix du niveau ; le choix la note dans la partie (`Partie.prime`, sauvegardée) et le
+  combat la reprend. Nombre et coefficient sont tirés **indépendamment** (décisions utilisateur du
+  2026-11-28, `specs/refonte-ennemis.md`) : niveaux 2 à 5, **1 ou 2 ennemis, ×1, ×1,5 ou ×2** ;
+  à partir du niveau 6, **1 à 3 ennemis, ×1,5 à ×3** (borne basse ×1,5 : proposition ; après le
+  niveau 10, provisoirement comme les niveaux 6 à 9). Ennemis tirés au sort parmi ceux à 1 case.
 - **Boss** (`flotte_boss`) : le Boss des pirates seul, sur les deux cases de la colonne du milieu,
   au niveau 10. Plusieurs boss tirés au sort sont prévus à terme, pas codés.
 - **Astéroïdes** (`flotte_asteroides`, aventures.md §2.5) : 3 ennemis.
 - **Placement préféré** (`Ennemi.placement`, `placer_ennemis`) : Petit Jean (`PROTECTEUR_AVANT`) de
   préférence à l'avant, Le nettoyeur (`PROTEGE_ARRIERE`) à l'arrière ; les autres remplissent les
   cases restantes, avant d'abord.
-- **À reprendre** : la difficulté par niveau (coefficient, tailles, nombre d'ennemis). Les
-  simulations montrent des niveaux 2 à 5 trop faciles (a-trancher.md §11).
+- **Refonte en cours** : nouveaux ennemis, Boss, niveaux après 10 (`specs/refonte-ennemis.md`).
 
 ### 13.5 Points de vie des modules
 

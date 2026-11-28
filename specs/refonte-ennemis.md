@@ -231,7 +231,8 @@ Le Boss des pirates reste seul. Plusieurs boss tirés au sort sont prévus (comb
 
 ## 7. Mise en œuvre proposée (rien n'est codé)
 
-1. **Lot A, valeurs et tirage** : nouvelles valeurs de base des 5 ennemis (§3.2) ; flotte tirée au
+1. **Lot A, valeurs et tirage** (**codé le 2026-11-28**, valeurs de `proposition-ennemis.json`
+   reportées dans `config/ennemis.json` pour les 5 ennemis existants) : nouvelles valeurs de base des 5 ennemis (§3.2) ; flotte tirée au
    moment des propositions (nombre d'ennemis et coefficient, §4.2) ; Argent × coefficient (§4.3) ;
    affichage des têtes de mort et de la barre au choix du niveau, sur PC et sur le web (icône de
    tête de mort à dessiner).

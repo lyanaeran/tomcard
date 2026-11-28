@@ -20,7 +20,7 @@ const DUREE_INFOBULLE_MODULE_MS = 4000;
 // Cache-Control, et Safari iOS garde volontiers une vieille version de ces
 // fichiers en cache malgre un rechargement simple. A incrementer a chaque
 // modification de app.js/bridge.py qui change le contrat entre les deux.
-const VERSION_CACHE = "110";
+const VERSION_CACHE = "111";
 
 // Emplacements des 4 modules equipes, mesures sur assets/modules/principal.png
 // (978x965) - memes reperes que _EMPLACEMENTS_MODULES_IMAGE dans
@@ -1594,26 +1594,52 @@ const LIBELLES_TYPE_ETAPE = {
     BOSS: ["assets/prochain_niveau/boss.png", "Boss", "Combattre le Boss !"],
 };
 
+// Difficulte d'une Prime (specs/refonte-ennemis.md) : une petite tete de mort par ennemi, et une
+// barre vide a x1, pleine a x5, du vert au rouge. Nombre et coefficient viennent du gameplay
+// (deroulement.difficultes_niveau, via bridge.py) : rien n'est calcule ici.
+function htmlDifficultePrime(difficulte) {
+    const tetes = Array.from({ length: difficulte.nombre_ennemis }, () =>
+        '<img class="tete-de-mort" src="assets/interface/icones/ennemi.png" alt="">'
+    ).join("");
+    const remplissage = Math.round(difficulte.remplissage * 100);
+    // Teinte du vert (120) au rouge (0) selon le remplissage
+    const teinte = Math.round(120 * (1 - difficulte.remplissage));
+    const coefficient = `×${String(difficulte.coefficient).replace(".", ",")}`;
+    return `
+        <div class="difficulte-prime" title="Difficulté ${coefficient}">
+            <span class="tetes-de-mort">${tetes}</span>
+            <span class="barre-difficulte"><span style="width: ${Math.max(remplissage, 4)}%; background: hsl(${teinte}, 75%, 45%)"></span></span>
+            <span class="coefficient-difficulte">${coefficient}</span>
+        </div>`;
+}
+
+// Propositions du niveau affiche (lues par les essais navigateur, outils/test_web/essais.js)
+let choixNiveauAffiche = null;
+
 function afficherChoixNiveau(resultat) {
+    choixNiveauAffiche = resultat;
     document.getElementById("titre-choix-niveau").textContent = "Choix du prochain niveau";
     document.getElementById("candidats-niveau").innerHTML = resultat.propositions
         .map((type, index) => {
             const [image, titre, description] = LIBELLES_TYPE_ETAPE[type];
-            return construireLigneChoixHtml(String(index), image, titre, description);
+            const difficulte = resultat.difficultes[index];
+            const texte = difficulte ? description + htmlDifficultePrime(difficulte) : description;
+            return construireLigneChoixHtml(String(index), image, titre, texte);
         })
         .join("");
     document.querySelectorAll("#candidats-niveau .choix-aventure").forEach((element) => {
-        element.addEventListener("click", () => choisirEtape(resultat.propositions[Number(element.dataset.choix)]));
+        element.addEventListener("click", () => choisirEtape(Number(element.dataset.choix)));
     });
     masquerTousLesEcrans();
     document.getElementById("ecran-choix-niveau").classList.remove("cachee");
     actualiserBarreLaterale();
 }
 
-// Etape choisie : l'ecran a ouvrir (combat, Station, Aventure tiree...) est decide par
-// src/gameplay/deroulement.py (bridge.py:ecran_pour_etape_web).
-function choisirEtape(type) {
-    allerA({ partie: partieActive, ecran: appelerBridge("ecran_pour_etape_web", type) });
+// Proposition choisie (par son rang) : la difficulte d'une Prime est notee dans la partie et
+// l'ecran a ouvrir (combat, Station, Aventure tiree...) est decide par src/gameplay/deroulement.py
+// (bridge.py:choisir_etape_web).
+function choisirEtape(index) {
+    allerA(appelerBridge("choisir_etape_web", JSON.stringify(partieActive), index));
 }
 
 // Ecran de fin de combat (parcours, specs.md 2.1/6) : un candidat de recompense par module, deja

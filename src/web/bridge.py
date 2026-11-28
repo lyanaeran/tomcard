@@ -31,7 +31,6 @@ from src.gameplay.carte import (
 from src.gameplay.combat import ELECTRICITE_PAR_TOUR, NatureEvenement
 from src.gameplay.ennemi import CibleEffetEnnemi, Ennemi
 from src.gameplay.module import Module, charger_modules, verifier_modules_de_la_carte
-from src.gameplay.parcours import TypeEtape
 from src.gameplay.partie import (
     COUT_ACTION_STATION_SERVICE,
     COUT_METTRE_AUX_NORMES,
@@ -96,7 +95,7 @@ _PAIRES_CASES_ENNEMIES = (("AV_G", "AR_G"), ("AV_M", "AR_M"), ("AV_D", "AR_D"))
 
 # Version du contrat entre bridge.py et src/web/app.js : doit etre egale a VERSION_CACHE (app.js),
 # verifie au demarrage par app.js (versionsAccordees) et par tests/test_architecture.py
-VERSION_WEB = "110"
+VERSION_WEB = "111"
 
 combat = None
 # Taille du journal deja transmise : les popups d'une action sont calcules a partir des seules
@@ -588,13 +587,30 @@ def continuer_partie_web(partie_json) -> str:
     return _demarrer_combat(combat_depuis_partie(partie_depuis_json(partie_json)))
 
 
+def _difficulte_json(difficulte) -> dict | None:
+    """Difficulte d'une Prime affichee au choix du niveau : tetes de mort et barre."""
+    if difficulte is None:
+        return None
+    return {
+        "nombre_ennemis": difficulte.nombre_ennemis,
+        "coefficient": float(difficulte.coefficient),
+        "remplissage": difficulte.remplissage,
+    }
+
+
 def choix_niveau_web(partie_json) -> str:
     partie = partie_depuis_json(partie_json)
-    return json.dumps({"niveau": partie.niveau, "propositions": [t.name for t in deroulement.propositions_niveau(partie)]})
+    return json.dumps({
+        "niveau": partie.niveau,
+        "propositions": [t.name for t in deroulement.propositions_niveau(partie)],
+        "difficultes": [_difficulte_json(d) for d in deroulement.difficultes_niveau(partie)],
+    })
 
 
-def ecran_pour_etape_web(type_etape) -> str:
-    return json.dumps(deroulement.ecran_pour_etape(TypeEtape[type_etape], random.Random()).name)
+def choisir_etape_web(partie_json, index) -> str:
+    """Proposition `index` choisie : la difficulte d'une Prime est notee dans la partie."""
+    partie = partie_depuis_json(partie_json)
+    return _transition_json(partie, deroulement.choisir_etape(partie, int(index), random.Random()))
 
 
 def ecran_reprise_web(partie_json) -> str:

@@ -9,7 +9,7 @@ partie apres chaque transition (fichier, cote PC) reste ici.
 
 Chaque ecran est une fenetre independante ; une transition ferme la fenetre courante et ouvre la
 suivante, detectee a intervalle regulier via pyglet.clock (attributs `profil_choisi`/`action`/
-`module_choisi`/`type_choisi`/`termine` des ecrans). Le jeu ne quitte que si aucune fenetre n'est
+`module_choisi`/`index_choisi`/`termine` des ecrans). Le jeu ne quitte que si aucune fenetre n'est
 ouverte au tick suivant une fermeture (cf. _on_window_close).
 """
 
@@ -168,11 +168,11 @@ def _ouvrir_choix_carte_module(profil: Profil, partie: Partie, modele: Module) -
 
 
 def _ouvrir_choix_niveau(profil: Profil, partie: Partie) -> None:
-    fenetre = EcranChoixNiveau(partie, deroulement.propositions_niveau(partie))
+    fenetre = EcranChoixNiveau(partie, deroulement.propositions_niveau(partie), deroulement.difficultes_niveau(partie))
     _attendre(
         fenetre,
-        lambda: fenetre.type_choisi is not None,
-        lambda: _aller_a(deroulement.ecran_pour_etape(fenetre.type_choisi, random.Random()), profil, partie),
+        lambda: fenetre.index_choisi is not None,
+        lambda: _aller_a(deroulement.choisir_etape(partie, fenetre.index_choisi, random.Random()), profil, partie),
     )
 
 
