@@ -65,6 +65,10 @@ et avec les coefficients ×1,5 et ×2). C'est là qu'on modifie les valeurs prop
 22. **La Mèche** acceptée telle quelle. **Le Rempart retiré** : poser des boucliers est déjà le rôle
     d'un ennemi existant (Petit Jean). **Le Gros Canon** occupe **une seule case** ; son cycle
     (Bouclier 6, rien, Attaque 12) **boucle**.
+23. **Ajustements** (relecture du tableau de la proposition) : les dégâts de **Petit Jean** et de
+    **Miroir** n'augmentent plus avec les tours ; le **Renvoi de Miroir** augmente de 1 tous les
+    3 tours ; **le Gros Canon** passe à **20 PV**, et ses dégâts partent de **10** et augmentent de
+    **1 par tour** (12 à son premier tir, au tour 3). Les autres valeurs du tableau sont acceptées.
 
 ## 2. Constat (simulation de référence, deck de départ, 30 combats par flotte)
 
@@ -111,9 +115,9 @@ absorbent la moitié ou plus.
 |---|---|---|---|
 | Pat le Pirate | 50 → **25** | Attaque **3** (+1 / 3 tours), le plus proche | Frappeur simple |
 | Le nettoyeur | 25 → **10** | Attaque **3 ×2**, le plus proche, chaque tour (**décision utilisateur, 2026-11-28** : « fragile mais dangereux ») | Le plus dangereux, mais il meurt en un tour : à viser en premier |
-| Petit Jean | 100 → **45** | ① Attaque **1** + Bouclier **4** sur lui-même ② Attaque **1** | Tank |
+| Petit Jean | 100 → **45** | ① Attaque **1** (fixe, décision 23) + Bouclier **4** sur lui-même ② Attaque **1** | Tank |
 | Le puzzle | 50 → **25** | Attaque **2**, tous les modules | Zone |
-| Miroir | 50 → **25** | Attaque **1** + Renvoi **3** sur un allié avant | Punition |
+| Miroir | 50 → **25** | Attaque **1** (fixe) + Renvoi **3**, **+1 tous les 3 tours** (décision 23), sur un allié avant | Punition |
 | Boss des pirates | 150 | inchangé, sa difficulté passe par son coefficient (§4) | Boss |
 
 ### 3.3 Modules du joueur
@@ -178,7 +182,7 @@ base (coefficient 1) inventées. ✱ = mécanique qui n'existe pas encore dans l
 | Nom | PV | Cycle | Ce que doit faire le joueur |
 |---|---|---|---|
 | **La Mèche** (horloge, **décision 22**) | 15 | Attaque **1**, **+2 à chaque tour** | Le tuer vite : 1, 3, 5, 7… |
-| **Le Gros Canon** (1 case, **décision 22**) | 50 | ① Bouclier 6 sur lui-même ② rien ✱ ③ Attaque **12**, le plus proche ; puis le cycle recommence | Lire l'intention et se protéger au bon tour |
+| **Le Gros Canon** (1 case, **décisions 22 et 23**) | 20 | ① Bouclier 6 sur lui-même ② rien ✱ ③ Attaque, le plus proche : dégâts **10, +1 par tour** (12 au premier tir) ; puis le cycle recommence | Le tuer avant son tir, ou se protéger au bon tour |
 
 ✱ **Étape « rien » du Gros Canon** : le moteur refuse aujourd'hui une étape sans effet (chaque
 étape doit avoir au moins un effet). Il faut l'autoriser, avec une intention du genre « Se

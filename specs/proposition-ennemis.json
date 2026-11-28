@@ -42,7 +42,7 @@
       "placement": "PROTECTEUR_AVANT",
       "pv": 45,
       "valeurs": {
-        "degats": { "base": 1, "augmentation": 1, "tous_les": 3 },
+        "degats": { "base": 1 },
         "bouclier": { "base": 4 }
       },
       "actions": [
@@ -77,8 +77,8 @@
       "taille": "S",
       "pv": 25,
       "valeurs": {
-        "degats": { "base": 1, "augmentation": 1, "tous_les": 3 },
-        "renvoi": { "base": 3 }
+        "degats": { "base": 1 },
+        "renvoi": { "base": 3, "augmentation": 1, "tous_les": 3 }
       },
       "actions": [
         [
@@ -129,9 +129,9 @@
       "nouveaute": "Étape sans effet (« se prépare »)",
       "image": null,
       "taille": "S",
-      "pv": 50,
+      "pv": 20,
       "valeurs": {
-        "degats": { "base": 12, "augmentation": 1, "tous_les": 3 },
+        "degats": { "base": 10, "augmentation": 1, "tous_les": 1 },
         "bouclier": { "base": 6 }
       },
       "actions": [
