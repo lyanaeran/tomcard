@@ -38,7 +38,7 @@ sections : [specs.md](specs.md).*
   secondaires, ou au principal en limitant ces cartes (modules-cartes.md §12.4)
 - **Renvoi de Miroir** : traité comme un stock pour le tour, qui diminue à chaque coup renvoyé
   (interprétation à valider, combat.md §13.3)
-- **Flottes par niveau** : difficulté par niveau (coefficient des ennemis, tailles S/M/L, nombre
+- **Flottes par niveau** (en cours : [refonte-ennemis.md](refonte-ennemis.md)) : difficulté par niveau (coefficient des ennemis, tailles S/M/L, nombre
   d'ennemis), plusieurs boss. Les simulations montrent des niveaux 2 à 5 et un Boss trop faciles
   (combat.md §13.4)
 - **PV et valeurs provisoires** à régler par simulation : principal 60, Lanceur 20, boucliers de
