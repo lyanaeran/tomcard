@@ -20,7 +20,7 @@ const DUREE_INFOBULLE_MODULE_MS = 4000;
 // Cache-Control, et Safari iOS garde volontiers une vieille version de ces
 // fichiers en cache malgre un rechargement simple. A incrementer a chaque
 // modification de app.js/bridge.py qui change le contrat entre les deux.
-const VERSION_CACHE = "113";
+const VERSION_CACHE = "114";
 
 // Emplacements des 4 modules equipes, mesures sur assets/modules/principal.png
 // (978x965) - memes reperes que _EMPLACEMENTS_MODULES_IMAGE dans
@@ -430,6 +430,14 @@ function texteEffetEnnemi(effet) {
         if (effet.cible === "TOUS") return `⚔ inflige ${effet.valeur} dégâts à chaque module${fois}`;
         return `⚔ inflige ${effet.valeur} dégâts à ${effet.cible_nom || "module le plus proche"}${fois}`;
     }
+    if (effet.nature === "INCENDIE" || effet.nature === "VERROUILLAGE") {
+        const [symbole, nom] = effet.nature === "INCENDIE" ? ["🔥", "Incendie"] : ["🔒", "Verrouillage"];
+        if (effet.cible === "TOUS") return `${symbole} pose ${nom} ${effet.valeur} sur chaque module${fois}`;
+        return `${symbole} pose ${nom} ${effet.valeur} sur ${effet.cible_nom || "module le plus proche"}${fois}`;
+    }
+    if (effet.nature === "REPARATION") {
+        return `🔧 répare ${effet.cible_nom || "un allié"} de ${effet.valeur}${fois}`;
+    }
     const soiMeme = effet.cible !== "ALLIE";
     if (effet.nature === "BOUCLIER") {
         return `🛡 ${soiMeme ? `se donne ${effet.valeur} de bouclier` : `donne ${effet.valeur} de bouclier à un allié de la ligne avant`}${fois}`;
@@ -445,7 +453,7 @@ function texteEffetEnnemi(effet) {
 // pastillesStatuts) ; le detail est dans l'infobulle.
 function texteEffetEnnemiCourt(effet) {
     const repetitions = effet.repetitions > 1 ? `×${effet.repetitions}` : "";
-    const symbole = { ATTAQUE: "⚔", BOUCLIER: "🛡", RENVOI: "↩" }[effet.nature] || "?";
+    const symbole = { ATTAQUE: "⚔", BOUCLIER: "🛡", RENVOI: "↩", INCENDIE: "🔥", VERROUILLAGE: "🔒", REPARATION: "🔧" }[effet.nature] || "?";
     return `${symbole}${effet.valeur}${repetitions}${effet.cible === "TOUS" ? " tous" : ""}`;
 }
 
@@ -484,16 +492,24 @@ function afficherInfobulle(idCase, typeCase) {
             lignes.push(`<div class="infobulle-titre-cycle">Prochain tour :</div>`);
             objet.menaces.forEach((menace) => {
                 const fois = menace.repetitions > 1 ? `, ${menace.repetitions} fois` : "";
-                lignes.push(`<div class="infobulle-etape-courante">⚔ ${menace.ennemi} inflige ${menace.valeur} dégâts${fois}</div>`);
+                // Ce que l'effet fera au module : degats, ou statut pose (memes textes que le PC,
+                // textes_combat.py:_action_menace)
+                const action = {
+                    INCENDIE: `🔥 ${menace.ennemi} pose Incendie ${menace.valeur}`,
+                    VERROUILLAGE: `🔒 ${menace.ennemi} pose Verrouillage ${menace.valeur}`,
+                }[menace.nature] || `⚔ ${menace.ennemi} inflige ${menace.valeur} dégâts`;
+                lignes.push(`<div class="infobulle-etape-courante">${action}${fois}</div>`);
             });
         }
     } else if (!objet.detruit) {
         // Une action du prochain tour par ligne, sous un titre qui la distingue des statuts actifs
         // (decision utilisateur, 2026-11-25 ; remplace "sans titre" du 2026-11-13)
-        if (objet.intention.length > 0) lignes.push(`<div class="infobulle-titre-cycle">Prochain tour :</div>`);
+        lignes.push(`<div class="infobulle-titre-cycle">Prochain tour :</div>`);
         objet.intention.forEach((effet) => {
             lignes.push(`<div class="infobulle-etape-courante">${texteEffetEnnemi(effet)}</div>`);
         });
+        // Etape sans effet : l'ennemi se prepare (Le Gros Canon)
+        if (objet.intention.length === 0) lignes.push('<div class="infobulle-etape-courante">⏳ se prépare</div>');
     }
     const panneau = document.getElementById("info-case");
     panneau.innerHTML = lignes.join("");
@@ -558,7 +574,9 @@ function classesCase(objet, typeCase, base) {
 
 // Intention de l'ennemi pour son prochain tour (refonte-branchement.md 4.3), sous son image.
 function rendreIntention(objet) {
-    if (objet.detruit || objet.intention.length === 0) return "";
+    if (objet.detruit) return "";
+    // Etape sans effet : l'ennemi se prepare (Le Gros Canon)
+    if (objet.intention.length === 0) return '<div class="intention">⏳</div>';
     return `<div class="intention">${objet.intention.map(texteEffetEnnemiCourt).join(" ")}</div>`;
 }
 

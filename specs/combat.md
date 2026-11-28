@@ -376,6 +376,12 @@ seule fois, à sa case avant. Un ennemi détruit ne joue plus.
 | Attaque | `TOUS_MODULES` | Chaque module vivant, une attaque chacun |
 | Bouclier, Renvoi | `SOI_MEME` | L'ennemi lui-même |
 | Bouclier, Renvoi | `ALLIE_AVANT_SINON_ARRIERE` | Un ennemi vivant tiré au hasard dans la ligne avant (lui-même compris), sinon dans la ligne arrière, au moment de jouer |
+| Attaque, Incendie, Verrouillage | `PRINCIPAL` | Le module principal, où qu'il soit (Le Tireur d'élite) |
+| Incendie, Verrouillage | `PROXIMITE`, `TOUS_MODULES` | Pose le statut sur le module (L'Incendiaire, Le Saboteur) : l'Incendie brûle à la fin du tour ennemi, absorbé par le bouclier ; le **Verrouillage d'un module** ajoute son intensité à **chaque attaque d'ennemi** qu'il reçoit, puis baisse de 1 à la fin du tour ennemi |
+| Réparation | `ALLIE_LE_PLUS_ABIME` (ou `SOI_MEME`, `ALLIE_AVANT_SINON_ARRIERE`) | Rend la valeur en PV à l'ennemi vivant qui en a perdu le plus (lui-même compris ; à égalité, le premier dans l'ordre de jeu), sans dépasser ses PV max (Le Mécano) |
+
+Une **étape peut être vide** : l'ennemi se prépare, l'intention affiche « Se prépare » (Le Gros
+Canon). Effets d'ennemis ajoutés le 2026-11-28 (`specs/refonte-ennemis.md`, lots B et C).
 
 - **Répétitions** : la cible est choisie **une seule fois**, puis l'effet est répété sur elle. Si
   elle est détruite, les répétitions suivantes sont perdues.

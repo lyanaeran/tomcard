@@ -106,8 +106,9 @@ class Evenement:
 @dataclass(frozen=True)
 class IntentionEffet:
     """Un effet de la prochaine etape d'un ennemi, avec sa valeur au tour en cours. `cible_prevue` :
-    module vise par une attaque PROXIMITE si rien ne change, l'ennemi lui-meme pour SOI_MEME, None
-    sinon (tous les modules, ou allie tire au hasard au moment de jouer)."""
+    module vise (PROXIMITE si rien ne change, PRINCIPAL), l'ennemi lui-meme (SOI_MEME), l'allie le
+    plus abime (ALLIE_LE_PLUS_ABIME, si rien ne change), None sinon (tous les modules, ou allie
+    tire au hasard au moment de jouer)."""
 
     effet: EffetEnnemi
     valeur: int
@@ -203,8 +204,12 @@ class Combat:
             for effet in ennemi.etape_courante:
                 if effet.cible == CibleEffetEnnemi.PROXIMITE:
                     prevue = self.vaisseau.module_le_plus_proche(self.flotte.colonne_de(ennemi))
+                elif effet.cible == CibleEffetEnnemi.PRINCIPAL:
+                    prevue = self.vaisseau.principal
                 elif effet.cible == CibleEffetEnnemi.SOI_MEME:
                     prevue = ennemi
+                elif effet.cible == CibleEffetEnnemi.ALLIE_LE_PLUS_ABIME:
+                    prevue = self._ennemi_le_plus_abime()
                 else:
                     prevue = None
                 effets.append(IntentionEffet(effet, ennemi.valeur(effet.valeur, self.tour), prevue))
@@ -217,7 +222,7 @@ class Combat:
         vise pas le joueur. Sert a l'affichage a marquer les modules vises (PC et web)."""
         if effet.effet.cible == CibleEffetEnnemi.TOUS_MODULES:
             return self.vaisseau.modules_vivants()
-        if effet.effet.cible == CibleEffetEnnemi.PROXIMITE and effet.cible_prevue is not None:
+        if effet.effet.cible in (CibleEffetEnnemi.PROXIMITE, CibleEffetEnnemi.PRINCIPAL) and effet.cible_prevue is not None:
             return [effet.cible_prevue]
         return []
 
@@ -301,22 +306,27 @@ class Combat:
         """Un effet d'etape ennemie. Cible choisie une seule fois, puis l'effet est repete sur elle
         (decision utilisateur, 5.2) : une cible detruite ne recoit plus les repetitions."""
         valeur = ennemi.valeur(effet.valeur, self.tour)
-        if effet.nature == NatureEffetEnnemi.ATTAQUE:
-            if effet.cible == CibleEffetEnnemi.PROXIMITE:
-                proche = self.vaisseau.module_le_plus_proche(self.flotte.colonne_de(ennemi))
-                cibles = [proche] if proche is not None else []
-            else:
-                cibles = self.vaisseau.modules_vivants()
+        if effet.nature.vise_le_joueur:
+            cibles = self._modules_vises_par(ennemi, effet.cible)
             for _ in range(effet.repetitions):
                 for module in cibles:
                     if module.est_detruit():
                         continue
-                    self._attaquer(ennemi, module, valeur, renvoi_vers=ennemi)
+                    if effet.nature == NatureEffetEnnemi.ATTAQUE:
+                        # Verrouillage du module (pose par Le Saboteur) : +intensite a chaque attaque
+                        verrouillage = module.statuts[Statut.VERROUILLAGE]
+                        self._attaquer(
+                            ennemi, module, valeur + verrouillage, renvoi_vers=ennemi, dont_verrouillage=verrouillage,
+                        )
+                    else:
+                        self._poser_statut(module, effet.nature.statut_pose, valeur, source=ennemi)
                     if not self.en_cours:
                         return
             return
         if effet.cible == CibleEffetEnnemi.SOI_MEME:
             allie = ennemi
+        elif effet.cible == CibleEffetEnnemi.ALLIE_LE_PLUS_ABIME:
+            allie = self._ennemi_le_plus_abime()
         else:
             candidats = (
                 self.flotte.ennemis_vivants_de_ligne(Ligne.AVANT)
@@ -324,7 +334,26 @@ class Combat:
             )
             allie = self.aleatoire.choice(candidats)
         for _ in range(effet.repetitions):
-            self._poser_statut(allie, effet.nature.statut_pose, valeur)
+            if effet.nature == NatureEffetEnnemi.REPARATION:
+                rendus = min(valeur, allie.pv_max - allie.pv)
+                allie.pv += rendus
+                self._noter(NatureEvenement.REPARATION, source=ennemi, cible=allie, valeur=rendus)
+            else:
+                self._poser_statut(allie, effet.nature.statut_pose, valeur, source=ennemi)
+
+    def _modules_vises_par(self, ennemi: Ennemi, cible: CibleEffetEnnemi) -> list[Module]:
+        """Modules touches par un effet d'ennemi qui vise le joueur, au moment de jouer."""
+        if cible == CibleEffetEnnemi.PROXIMITE:
+            proche = self.vaisseau.module_le_plus_proche(self.flotte.colonne_de(ennemi))
+            return [proche] if proche is not None else []
+        if cible == CibleEffetEnnemi.PRINCIPAL:
+            principal = self.vaisseau.principal
+            return [] if principal.est_detruit() else [principal]
+        return self.vaisseau.modules_vivants()
+
+    def _ennemi_le_plus_abime(self) -> Ennemi:
+        """L'ennemi vivant qui a perdu le plus de PV ; a egalite, le premier dans l'ordre de jeu."""
+        return max(self.flotte.ennemis_vivants(), key=lambda e: e.pv_max - e.pv)
 
     # --- Cartes ---
 

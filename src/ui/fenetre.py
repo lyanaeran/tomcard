@@ -629,6 +629,14 @@ class FenetreCombat(pyglet.window.Window):
             )
             for effet in intention.effets
         ]
+        if not labels:
+            # Etape sans effet : l'ennemi se prepare (Le Gros Canon)
+            labels = [
+                pyglet.text.Label(
+                    textes_combat.TEXTE_SE_PREPARE, y=y + HAUTEUR_BANDEAU_INTENTION / 2, anchor_x="left",
+                    anchor_y="center", font_size=11, color=(*COULEUR_SURVOL, 255), batch=lot, group=GROUPE_INFOBULLE,
+                )
+            ]
         ecart = 8
         total = sum(label.content_width for label in labels) + ecart * (len(labels) - 1)
         cx = x + (largeur - total) / 2
@@ -815,6 +823,8 @@ class FenetreCombat(pyglet.window.Window):
                 if intention.ennemi is entite and intention.effets:
                     lignes.append(textes_combat.TITRE_PROCHAIN_TOUR)
                     lignes.extend(textes_combat.texte_intention(effet) for effet in intention.effets)
+                    if not intention.effets:
+                        lignes.append(f"- {textes_combat.TEXTE_SE_PREPARE.lower()}")
         else:
             lignes = [entite.nom, f"PV {max(entite.pv_combat, 0)}/{entite.pv_max}", *textes_combat.lignes_statuts(entite)]
             if entite.est_detruit():

@@ -54,13 +54,21 @@ COULEUR_PAR_NATURE_ENNEMI = {
     NatureEffetEnnemi.ATTAQUE: (255, 120, 120),
     NatureEffetEnnemi.BOUCLIER: (130, 180, 255),
     NatureEffetEnnemi.RENVOI: (200, 170, 245),
+    NatureEffetEnnemi.INCENDIE: (255, 160, 60),
+    NatureEffetEnnemi.VERROUILLAGE: (235, 110, 200),
+    NatureEffetEnnemi.REPARATION: (120, 220, 130),
 }
 # Nom de chaque nature d'effet ennemi : version courte (dans la case) et complete (infobulle)
 _NOMS_COURTS_NATURE_ENNEMI = {
     NatureEffetEnnemi.ATTAQUE: "Att.",
     NatureEffetEnnemi.BOUCLIER: "Bouclier",
     NatureEffetEnnemi.RENVOI: "Renvoi",
+    NatureEffetEnnemi.INCENDIE: "Incendie",
+    NatureEffetEnnemi.VERROUILLAGE: "Verrou.",
+    NatureEffetEnnemi.REPARATION: "Répare",
 }
+# Intention d'une etape sans effet (Le Gros Canon se prepare)
+TEXTE_SE_PREPARE = "Se prépare"
 _NOMS_NATURE_ENNEMI = {**_NOMS_COURTS_NATURE_ENNEMI, NatureEffetEnnemi.ATTAQUE: "Attaque"}
 
 
@@ -70,7 +78,8 @@ def texte_intention_court(intention: IntentionEffet) -> str:
     effet = intention.effet
     repetitions = f"×{effet.repetitions}" if effet.repetitions > 1 else ""
     tous = " tous" if effet.cible == CibleEffetEnnemi.TOUS_MODULES else ""
-    return f"{_NOMS_COURTS_NATURE_ENNEMI.get(effet.nature, '?')} {intention.valeur}{repetitions}{tous}"
+    principal = " princ." if effet.cible == CibleEffetEnnemi.PRINCIPAL else ""
+    return f"{_NOMS_COURTS_NATURE_ENNEMI.get(effet.nature, '?')} {intention.valeur}{repetitions}{tous}{principal}"
 
 
 # Titre des actions du prochain tour dans l'infobulle d'un ennemi, pour les distinguer de ses
@@ -90,6 +99,17 @@ def texte_intention(intention: IntentionEffet) -> str:
         prevue = intention.cible_prevue
         cible = prevue.nom if isinstance(prevue, Module) else "module le plus proche"
         return f"- inflige {valeur} dégâts à {cible}{fois}"
+    if effet.nature in (NatureEffetEnnemi.INCENDIE, NatureEffetEnnemi.VERROUILLAGE):
+        nom = "Incendie" if effet.nature == NatureEffetEnnemi.INCENDIE else "Verrouillage"
+        if effet.cible == CibleEffetEnnemi.TOUS_MODULES:
+            return f"- pose {nom} {valeur} sur chaque module{fois}"
+        prevue = intention.cible_prevue
+        cible = prevue.nom if isinstance(prevue, Module) else "module le plus proche"
+        return f"- pose {nom} {valeur} sur {cible}{fois}"
+    if effet.nature == NatureEffetEnnemi.REPARATION:
+        prevue = intention.cible_prevue
+        cible = prevue.nom if isinstance(prevue, Ennemi) else "un allié"
+        return f"- répare {cible} de {valeur}{fois}"
     soi_meme = effet.cible == CibleEffetEnnemi.SOI_MEME
     if effet.nature == NatureEffetEnnemi.BOUCLIER:
         action = f"se donne {valeur} de bouclier" if soi_meme else f"donne {valeur} de bouclier à un allié de la ligne avant"
@@ -128,8 +148,17 @@ def menaces_par_module(combat: Combat) -> dict[int, list[str]]:
         for effet in intention.effets:
             fois = f", {effet.effet.repetitions} fois" if effet.effet.repetitions > 1 else ""
             for module in combat.modules_vises(effet):
-                menaces.setdefault(id(module), []).append(f"- {intention.ennemi.nom} inflige {effet.valeur} dégâts{fois}")
+                menaces.setdefault(id(module), []).append(f"- {intention.ennemi.nom} {_action_menace(effet)}{fois}")
     return menaces
+
+
+def _action_menace(effet: IntentionEffet) -> str:
+    """Ce que l'effet fera au module vise : degats, ou statut pose (Incendie, Verrouillage)."""
+    if effet.effet.nature == NatureEffetEnnemi.INCENDIE:
+        return f"pose Incendie {effet.valeur}"
+    if effet.effet.nature == NatureEffetEnnemi.VERROUILLAGE:
+        return f"pose Verrouillage {effet.valeur}"
+    return f"inflige {effet.valeur} dégâts"
 
 
 # --- Cartes ---

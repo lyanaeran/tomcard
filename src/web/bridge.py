@@ -95,7 +95,7 @@ _PAIRES_CASES_ENNEMIES = (("AV_G", "AR_G"), ("AV_M", "AR_M"), ("AV_D", "AR_D"))
 
 # Version du contrat entre bridge.py et src/web/app.js : doit etre egale a VERSION_CACHE (app.js),
 # verifie au demarrage par app.js (versionsAccordees) et par tests/test_architecture.py
-VERSION_WEB = "113"
+VERSION_WEB = "114"
 
 combat = None
 # Taille du journal deja transmise : les popups d'une action sont calcules a partir des seules
@@ -234,7 +234,10 @@ def _menaces(intentions) -> dict[int, list[dict]]:
         for effet in intention.effets:
             for module in combat.modules_vises(effet):
                 menaces.setdefault(id(module), []).append(
-                    {"ennemi": intention.ennemi.nom, "valeur": effet.valeur, "repetitions": effet.effet.repetitions}
+                    {
+                        "ennemi": intention.ennemi.nom, "valeur": effet.valeur, "repetitions": effet.effet.repetitions,
+                        "nature": effet.effet.nature.name,
+                    }
                 )
     return menaces
 
@@ -261,13 +264,16 @@ def _module_json(module: Module | None, id_case: str, menaces: dict | None = Non
 def _effet_ennemi_json(effet, valeur: int, ennemi: Ennemi, cible_prevue=None) -> dict:
     """Un effet d'etape ennemie avec sa valeur au tour en cours. `cible` : "MODULE" (module prevu,
     nom et case), "TOUS" (tous les modules), "SOI" (l'ennemi lui-meme), "ALLIE" (un allie tire au
-    moment de jouer) ; cible_nom / cible_id renseignes seulement pour un module prevu."""
+    moment de jouer), "ALLIE_ABIME" (l'allie le plus abime, nom prevu) ; cible_nom / cible_id
+    renseignes pour un module prevu, cible_nom seul pour l'allie le plus abime."""
     if effet.cible == CibleEffetEnnemi.TOUS_MODULES:
         cible = "TOUS"
     elif effet.cible == CibleEffetEnnemi.SOI_MEME:
         cible = "SOI"
     elif effet.cible == CibleEffetEnnemi.ALLIE_AVANT_SINON_ARRIERE:
         cible = "ALLIE"
+    elif effet.cible == CibleEffetEnnemi.ALLIE_LE_PLUS_ABIME:
+        cible = "ALLIE_ABIME"
     else:
         cible = "MODULE"
     resultat = {
@@ -281,6 +287,8 @@ def _effet_ennemi_json(effet, valeur: int, ennemi: Ennemi, cible_prevue=None) ->
     if cible == "MODULE" and isinstance(cible_prevue, Module):
         resultat["cible_nom"] = cible_prevue.nom
         resultat["cible_id"] = _id_case_module(cible_prevue)
+    elif cible == "ALLIE_ABIME" and isinstance(cible_prevue, Ennemi):
+        resultat["cible_nom"] = cible_prevue.nom
     return resultat
 
 

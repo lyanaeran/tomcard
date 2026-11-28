@@ -174,3 +174,34 @@ def test_fige_s_accorde_au_genre_du_statut():
     principal.statuts.ajouter(Statut.BOUCLIER, 5)
     principal.statuts.figes.add(Statut.BOUCLIER)
     assert "Bouclier 5 (figé)" in textes_combat.lignes_statuts(principal)
+
+
+def test_intentions_des_nouveaux_ennemis():
+    """Les 6 ennemis de specs/refonte-ennemis.md (figes dans tests/donnees), dont une etape vide."""
+    from pathlib import Path
+
+    from src.gameplay.ennemi import charger_ennemis
+    from src.gameplay.flotte import Flotte
+    from src.gameplay.module import charger_modules
+    from src.gameplay.position import Colonne, Ligne, Position
+
+    modeles = charger_ennemis(Path(__file__).parent / "donnees" / "ennemis_mecanique.json")
+    ids = ["ENM_LE_TIREUR_D_ELITE", "ENM_LE_SABOTEUR", "ENM_L_INCENDIAIRE", "ENM_LE_MECANO", "ENM_LA_MECHE", "ENM_LE_GROS_CANON"]
+    cases = [Position(ligne, colonne) for ligne in Ligne for colonne in Colonne]
+    modules = charger_modules()
+    combat = Combat(
+        [modules["MOD_1"].nouvel_exemplaire("M1", "base").copie_pour_combat()],
+        [charger_cartes()["CRT_7"].copie(exemplaire_module="M1")],
+        Flotte({case: modeles[i].pour_combat() for case, i in zip(cases, ids)}),
+        random.Random(1),
+    )
+    detail = {i.ennemi.id: [textes_combat.texte_intention(e) for e in i.effets] for i in combat.intentions()}
+    court = {i.ennemi.id: [textes_combat.texte_intention_court(e) for e in i.effets] for i in combat.intentions()}
+
+    assert detail["ENM_LE_TIREUR_D_ELITE"] == ["- inflige 3 dégâts à Principal"] and court["ENM_LE_TIREUR_D_ELITE"] == ["Att. 3 princ."]
+    assert detail["ENM_LE_SABOTEUR"] == ["- pose Verrouillage 2 sur Principal"]
+    assert detail["ENM_L_INCENDIAIRE"] == ["- pose Incendie 2 sur Principal"]
+    assert detail["ENM_LE_MECANO"][0].startswith("- répare ") and court["ENM_LE_MECANO"] == ["Répare 5"]
+    assert court["ENM_LE_GROS_CANON"] == ["Bouclier 6"]
+    menaces = textes_combat.menaces_par_module(combat)[id(combat.vaisseau.principal)]
+    assert "- Le Saboteur pose Verrouillage 2" in menaces and "- L'Incendiaire pose Incendie 2" in menaces

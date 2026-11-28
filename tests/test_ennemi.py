@@ -195,11 +195,19 @@ def test_une_erreur_dans_une_valeur_est_signalee_avec_l_id_de_l_ennemi():
         Ennemi.depuis_dict(entree)
 
 
-def test_une_etape_vide_est_refusee():
+def test_une_etape_vide_est_acceptee_l_ennemi_se_prepare():
+    """Le Gros Canon (decision utilisateur du 2026-11-28) : une etape sans effet."""
     entree = _entree("ENM_PAT_LE_PIRATE")
     entree["actions"].append([])
 
-    with pytest.raises(ValueError, match="au moins un effet"):
+    assert Ennemi.depuis_dict(entree).actions[1] == ()
+
+
+def test_un_cycle_sans_etape_est_refuse():
+    entree = _entree("ENM_PAT_LE_PIRATE")
+    entree["actions"] = []
+
+    with pytest.raises(ValueError, match="au moins une etape"):
         Ennemi.depuis_dict(entree)
 
 

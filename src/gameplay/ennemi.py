@@ -64,11 +64,29 @@ class NatureEffetEnnemi(Enum):
     BOUCLIER = auto()
     # Pose le statut RENVOI d'intensite `valeur` (Miroir)
     RENVOI = auto()
+    # Pose le statut INCENDIE d'intensite `valeur` sur un module du joueur (L'Incendiaire) : il brule
+    # a la fin du tour ennemi, absorbe par le bouclier du module (combat.md 3.5.2)
+    INCENDIE = auto()
+    # Pose le statut VERROUILLAGE d'intensite `valeur` sur un module du joueur (Le Saboteur) : chaque
+    # attaque d'ennemi qu'il recoit fait +intensite, -1 a la fin de chaque tour ennemi
+    VERROUILLAGE = auto()
+    # Rend `valeur` PV a un ennemi (Le Mecano), sans depasser ses PV max
+    REPARATION = auto()
 
     @property
     def statut_pose(self) -> Statut | None:
-        """Statut pose sur la cible, None pour une attaque."""
-        return {NatureEffetEnnemi.BOUCLIER: Statut.BOUCLIER, NatureEffetEnnemi.RENVOI: Statut.RENVOI}.get(self)
+        """Statut pose sur la cible, None pour une attaque ou une reparation."""
+        return {
+            NatureEffetEnnemi.BOUCLIER: Statut.BOUCLIER,
+            NatureEffetEnnemi.RENVOI: Statut.RENVOI,
+            NatureEffetEnnemi.INCENDIE: Statut.INCENDIE,
+            NatureEffetEnnemi.VERROUILLAGE: Statut.VERROUILLAGE,
+        }.get(self)
+
+    @property
+    def vise_le_joueur(self) -> bool:
+        """Effet sur les modules du joueur (sinon sur un ennemi)."""
+        return self in (NatureEffetEnnemi.ATTAQUE, NatureEffetEnnemi.INCENDIE, NatureEffetEnnemi.VERROUILLAGE)
 
 
 class CibleEffetEnnemi(Enum):
@@ -83,10 +101,15 @@ class CibleEffetEnnemi(Enum):
     # Un ennemi de la ligne avant de la flotte (lui-meme compris), sinon de la ligne arriere
     # (Miroir : il se protege lui-meme s'il est seul)
     ALLIE_AVANT_SINON_ARRIERE = auto()
+    # Le module principal du joueur, ou qu'il soit (Le Tireur d'elite)
+    PRINCIPAL = auto()
+    # L'ennemi vivant qui a perdu le plus de PV, lui-meme compris (Le Mecano) ; a egalite, le premier
+    # dans l'ordre de jeu
+    ALLIE_LE_PLUS_ABIME = auto()
 
     @property
     def vise_le_joueur(self) -> bool:
-        return self in (CibleEffetEnnemi.PROXIMITE, CibleEffetEnnemi.TOUS_MODULES)
+        return self in (CibleEffetEnnemi.PROXIMITE, CibleEffetEnnemi.TOUS_MODULES, CibleEffetEnnemi.PRINCIPAL)
 
 
 @dataclass(frozen=True)
@@ -131,7 +154,7 @@ class EffetEnnemi:
     def __post_init__(self):
         if self.repetitions < 1:
             raise ValueError("repetitions doit valoir au moins 1")
-        if (self.nature == NatureEffetEnnemi.ATTAQUE) != self.cible.vise_le_joueur:
+        if self.nature.vise_le_joueur != self.cible.vise_le_joueur:
             raise ValueError(f"{self.nature.name} ne peut pas viser {self.cible.name}")
 
     @classmethod
@@ -191,8 +214,9 @@ class Ennemi:
             raise ValueError(f"Ennemi {self.id} : pv doit valoir au moins 1")
         if self.emplacements < 1:
             raise ValueError(f"Ennemi {self.id} : emplacements doit valoir au moins 1")
-        if not self.actions or not all(self.actions):
-            raise ValueError(f"Ennemi {self.id} : le cycle et chacune de ses etapes doivent avoir au moins un effet")
+        # Une etape peut etre vide : l'ennemi se prepare (Le Gros Canon, decision du 2026-11-28)
+        if not self.actions:
+            raise ValueError(f"Ennemi {self.id} : le cycle doit avoir au moins une etape")
         for etape in self.actions:
             for effet in etape:
                 if effet.valeur not in self.valeurs:

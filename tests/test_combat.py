@@ -14,7 +14,7 @@ from src.gameplay.carte import Carte, CategorieCarte, CibleCarte, Effet, NatureE
 from src.gameplay.carte import RareteCarte
 from src.gameplay.combat import Combat, EtatCombat, NatureEvenement
 from src.gameplay.deck import deck_de_depart
-from src.gameplay.ennemi import charger_ennemis
+from src.gameplay.ennemi import NatureEffetEnnemi, charger_ennemis
 from src.gameplay.flotte import Flotte
 from src.gameplay.module import charger_modules
 from src.gameplay.position import Ligne, Position, Colonne
@@ -313,6 +313,83 @@ def test_attaque_au_plus_proche_puis_cycle():
     assert combat.vaisseau.principal.pv_combat == 60
 
 
+# --- Nouveaux ennemis (specs/refonte-ennemis.md, decisions du 2026-11-28) ---
+
+
+def test_le_tireur_d_elite_vise_le_principal_meme_si_un_module_est_plus_proche():
+    combat = _combat({AVANT_GAUCHE: _ennemi("ENM_LE_TIREUR_D_ELITE")})
+    principal = combat.vaisseau.principal
+
+    assert combat.modules_vises(combat.intentions()[0].effets[0]) == [principal]
+    combat.finir_tour()
+
+    assert principal.pv_combat == 60 - 3
+    assert combat.vaisseau.module_d_exemplaire("M2").pv_combat == 20
+
+
+def test_le_saboteur_verrouille_le_module_et_les_attaques_suivantes_frappent_plus_fort():
+    """Le Saboteur joue avant Pat (meme ligne, colonne droite avant la gauche) : Pat profite du
+    Verrouillage le meme tour ; il baisse de 1 a la fin du tour ennemi."""
+    combat = _combat({AVANT_DROITE: _ennemi("ENM_LE_SABOTEUR"), AVANT_GAUCHE: _ennemi()})
+    lanceur = combat.vaisseau.module_d_exemplaire("M2")
+    cible = combat.intentions()[0].effets[0].cible_prevue
+
+    combat.finir_tour()
+
+    assert cible.statuts[Statut.VERROUILLAGE] == 2 - 1
+    if cible is lanceur:
+        assert lanceur.pv_combat == 20 - (5 + 2)
+    attaque = next(e for e in combat.journal if e.nature == NatureEvenement.ATTAQUE and e.cible is lanceur)
+    assert attaque.dont_verrouillage == (2 if cible is lanceur else None)
+
+
+def test_l_incendiaire_met_le_feu_au_module_et_le_bouclier_l_absorbe():
+    combat = _combat({AVANT_GAUCHE: _ennemi("ENM_L_INCENDIAIRE")})
+    lanceur = combat.vaisseau.module_d_exemplaire("M2")
+    lanceur.statuts.ajouter(Statut.BOUCLIER, 1)
+
+    combat.finir_tour()
+
+    # Incendie 2, absorbe pour 1 par le bouclier : 1 PV perdu, puis l'incendie baisse de 1
+    assert lanceur.pv_combat == 19
+    assert lanceur.statuts[Statut.INCENDIE] == 1
+
+
+def test_le_mecano_repare_l_allie_le_plus_abime_sans_depasser_ses_pv_max():
+    pat, mecano = _ennemi(), _ennemi("ENM_LE_MECANO")
+    combat = _combat({AVANT_MID: pat, ARRIERE_MID: mecano})
+    pat.pv -= 3
+    mecano.pv -= 1
+
+    assert combat.intentions()[1].effets[0].cible_prevue is pat
+    combat.finir_tour()
+
+    assert pat.pv == pat.pv_max
+    reparation = next(e for e in combat.journal if e.nature == NatureEvenement.REPARATION)
+    assert (reparation.source, reparation.cible, reparation.valeur) == (mecano, pat, 3)
+
+
+def test_le_gros_canon_se_protege_se_prepare_puis_tire_et_recommence():
+    canon = _ennemi("ENM_LE_GROS_CANON")
+    combat = _combat({AVANT_GAUCHE: canon})
+    lanceur = combat.vaisseau.module_d_exemplaire("M2")
+
+    combat.finir_tour()  # tour 1 : bouclier
+    assert canon.statuts[Statut.BOUCLIER] > 0 and lanceur.pv_combat == 20
+    assert combat.intentions()[0].effets == ()  # tour 2 : il se prepare
+    combat.finir_tour()
+    assert lanceur.pv_combat == 20
+    combat.finir_tour()  # tour 3 : tir de 10 + 1 par tour = 12
+    assert lanceur.pv_combat == 20 - 12
+    assert [effet.effet.nature for effet in combat.intentions()[0].effets] == [NatureEffetEnnemi.BOUCLIER]
+
+
+def test_la_meche_frappe_de_plus_en_plus_fort():
+    combat = _combat({AVANT_GAUCHE: _ennemi("ENM_LA_MECHE")})
+
+    assert [combat.intentions()[0].effets[0].valeur for _ in range(3) if combat.finir_tour() is None] == [3, 5, 7]
+
+
 def test_les_valeurs_des_ennemis_montent_avec_le_tour():
     combat = _combat()
     for _ in range(3):
@@ -387,7 +464,7 @@ def test_modules_vises_proximite_tous_et_aucun():
             vises = combat.modules_vises(effet)
             if effet.effet.cible.name == "TOUS_MODULES":
                 assert vises == combat.vaisseau.modules_vivants()
-            elif effet.effet.cible.name == "PROXIMITE":
+            elif effet.effet.cible.name in ("PROXIMITE", "PRINCIPAL"):
                 assert vises == [effet.cible_prevue]
             else:
                 assert vises == []
