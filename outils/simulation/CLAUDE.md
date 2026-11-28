@@ -15,7 +15,7 @@ arrière-plan.
 
 | | Parties complètes (parcours) | Combats isolés de la refonte (`Combat`) |
 |---|---|---|
-| Fichiers | `partie_auto.py`, `etudes.py`, `rapport.py`, `__main__.py` (bot : `bot.py`) | `bot.py`, `combats.py`, `essai_bouclier.py` |
+| Fichiers | `partie_auto.py`, `etudes.py`, `rapport.py`, `__main__.py` (bot : `bot.py`) | `bot.py`, `combats.py`, `essai_bouclier.py`, `essai_combos.py` (decks imposés : Surcharge, Verrouillage, Feu à volonté ; **environ 37 min** pour 20 graines, quelques combats Surcharge sont très longs) |
 | Lancement | `caffeinate -i python -m outils.simulation --budget 500 --parties-par-module 40 --validation 30` | `caffeinate -i python -m outils.simulation.combats --graines 30 --robustesse 2000 --enchainements 300 --graine 1` (environ 3 min sur 8 cœurs) |
 | Ce qu'il joue | combats et parties complètes (parcours, Stations, Aventures), **sur le combat de la refonte depuis la PR 1 du branchement** (l'ancien bot `bot.py` est supprimé) | combats isolés : robustesse avec contrôle d'invariants, équilibre par ennemi / paire / Boss, enchaînement approché des niveaux 2 à 10 (sans Station ni Aventure) |
 | Tests | `tests/test_simulation.py` | `tests/test_simulation_combats.py` |

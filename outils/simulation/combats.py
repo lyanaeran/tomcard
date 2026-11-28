@@ -82,11 +82,12 @@ def construire_flotte(ids_ennemis: tuple[str, ...], aleatoire: random.Random) ->
 
 def construire_combat(
     variante: str, ids_ennemis: tuple[str, ...], graine: int, pv_principal: int | None = None,
-    valeurs_cartes: dict[str, dict[str, int]] | None = None,
+    valeurs_cartes: dict[str, dict[str, int]] | None = None, cartes_imposees: list[str] | None = None,
 ) -> Combat:
     """Combat isole ; `pv_principal` : PV du principal au debut (pleins par defaut) ;
     `valeurs_cartes` : variante de valeurs de cartes pour un essai, ex. {"CRT_10": {"bouclier": 4}},
-    sans toucher a config/cartes.json."""
+    sans toucher a config/cartes.json ; `cartes_imposees` : ids de cartes ajoutees au deck de depart
+    a la place des cartes tirees au hasard (essais cibles, ex. essai_combos.py)."""
     aleatoire = random.Random(f"{graine}:{variante}:{ids_ennemis}")
     modeles = charger_modules()
     principal = modeles["MOD_1"].nouvel_exemplaire("M1", "base")
@@ -96,7 +97,14 @@ def construire_combat(
         principal.copie_pour_combat(),
         modeles["MOD_2"].nouvel_exemplaire("M2", EMPLACEMENT_LANCEUR).copie_pour_combat(),
     ]
-    deck = construire_deck(variante, aleatoire)
+    if cartes_imposees is None:
+        deck = construire_deck(variante, aleatoire)
+    else:
+        modules_des_cartes = _module_de_chaque_carte()
+        cartes = charger_cartes()
+        deck = deck_de_depart(cartes, "M1") + [
+            cartes[id_carte].copie(exemplaire_module=modules_des_cartes[id_carte]) for id_carte in cartes_imposees
+        ]
     for carte in deck:
         carte.valeurs.update((valeurs_cartes or {}).get(carte.id, {}))
     return Combat(modules, deck, construire_flotte(ids_ennemis, aleatoire), random.Random(aleatoire.random()))
