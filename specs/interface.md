@@ -98,7 +98,9 @@ web montrent le **même contenu** ; les écarts sont listés en §8.4.
   avec ce qu'elle ne montre pas : son **module**, « **Pas jouable maintenant** ». PC : au survol
   d'une carte de la main, **collée au bas de l'écran** par-dessus la main (détails au-dessus
   d'elle), ou d'une grille de deck (à côté d'elle, détails dessous) ;
-  web : quand la carte est armée, ou touchée dans un deck, au centre de l'écran. Les récompenses
+  web : touchée dans un deck, au centre de l'écran ; **armée en combat, dans le coin bas droit**,
+  au-dessus de la main et à droite de la flotte, pour ne cacher ni les modules ni les ennemis à
+  viser (retour utilisateur sur iPhone, 2026-11-28). Les récompenses
   et les cartes des Aventures sont déjà assez grandes, avec le nom de leur module au-dessus.
 - **Pastilles** au-dessus de chaque case, jamais sur l'image : **PV** (rouge) et **Bouclier**
   (bleu) toujours ; **Incendie** (orange), **Renvoi** (violet), **Leurre** (cyan) seulement s'ils
