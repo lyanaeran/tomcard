@@ -39,7 +39,8 @@ DOSSIER_RESULTATS = Path(__file__).parent / "resultats"
 # Vaisseau teste : principal + Lanceur de missiles, seuls modules jouables (avant gauche : premier
 # emplacement libre, comme au choix du module du Niveau 1)
 EMPLACEMENT_LANCEUR = "avant_gauche"
-ENNEMIS_STANDARD = ["ENM_PAT_LE_PIRATE", "ENM_LE_NETTOYEUR", "ENM_PETIT_JEAN", "ENM_LE_PUZZLE", "ENM_MIROIR"]
+# Ennemis d'une case tires dans les Primes du jeu (flotte.ennemis_standard), lus dans config/ennemis.json
+ENNEMIS_STANDARD = sorted(modele.id for modele in charger_ennemis().values() if modele.emplacements == 1)
 # Cartes ajoutees au deck de depart pour le deck "etoffe" (milieu de partie)
 CARTES_AJOUTEES_ETOFFE = 5
 DEGATS = (NatureEvenement.ATTAQUE, NatureEvenement.RENVOI, NatureEvenement.INCENDIE)
@@ -335,6 +336,8 @@ def lancer(graines: int, robustesse: int, enchainements: int, graine_depart: int
 NOMS = {
     "ENM_PAT_LE_PIRATE": "Pat", "ENM_LE_NETTOYEUR": "Nettoyeur", "ENM_PETIT_JEAN": "Petit Jean",
     "ENM_LE_PUZZLE": "Puzzle", "ENM_MIROIR": "Miroir", "ENM_BOSS_PIRATES": "Boss",
+    "ENM_LA_MECHE": "Mèche", "ENM_LE_GROS_CANON": "Gros Canon", "ENM_LE_TIREUR_D_ELITE": "Tireur",
+    "ENM_LE_SABOTEUR": "Saboteur", "ENM_L_INCENDIAIRE": "Incendiaire", "ENM_LE_MECANO": "Mécano",
 }
 
 
