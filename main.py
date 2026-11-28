@@ -65,7 +65,7 @@ def main() -> None:
     pyglet.app.run()
 
 
-def _on_window_close(_fenetre: pyglet.window.Window) -> bool:
+def _on_window_close(_fenetre: pyglet.window.BaseWindow) -> bool:
     """Remplace la sortie immediate de pyglet quand plus aucune fenetre n'est ouverte."""
     # Par defaut, pyglet quitte des que la derniere fenetre se ferme : or chaque transition ferme
     # l'ecran courant AVANT d'ouvrir le suivant, ce qui arretait le jeu apres la selection du
@@ -80,7 +80,7 @@ def _quitter_si_plus_aucune_fenetre(_dt: float) -> None:
         pyglet.app.exit()
 
 
-def _attendre(fenetre: pyglet.window.Window, est_resolue, suite) -> None:
+def _attendre(fenetre: pyglet.window.BaseWindow, est_resolue, suite) -> None:
     """Appelle suite() une fois est_resolue() vraie, apres avoir ferme la fenetre."""
 
     def verifier(_dt: float) -> None:
@@ -176,7 +176,7 @@ def _ouvrir_choix_niveau(profil: Profil, partie: Partie) -> None:
     )
 
 
-def _ouvrir_etape(fenetre: pyglet.window.Window, profil: Profil, partie: Partie) -> None:
+def _ouvrir_etape(fenetre: pyglet.window.BaseWindow, profil: Profil, partie: Partie) -> None:
     """Etape hors combat (Station service, Trois lunes, Police, Planete commerciale) : l'ecran
     applique ses actions a la partie, puis "termine" passe au niveau suivant."""
     _attendre(fenetre, lambda: fenetre.termine, lambda: _aller_a(deroulement.terminer_etape(partie), profil, partie))

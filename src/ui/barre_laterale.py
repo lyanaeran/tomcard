@@ -118,7 +118,7 @@ def _dessiner_bouton(
     return [cadre, sprite]
 
 
-def ouvrir_survol(fenetre_survol: pyglet.window.Window) -> None:
+def ouvrir_survol(fenetre_survol: pyglet.window.BaseWindow) -> None:
     """Ouvre un ecran de consultation (EcranDeck/EcranVaisseau) par-dessus l'ecran appelant, qui
     reste ouvert et inchange derriere (aucun etat a preserver/rouvrir, contrairement a
     main.py:_ouvrir_voir_deck qui fermait l'ecran appelant avant d'afficher celui-ci) -
