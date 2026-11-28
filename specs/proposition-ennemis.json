@@ -1,0 +1,204 @@
+{
+  "_commentaire": "Proposition de refonte des ennemis (specs/refonte-ennemis.md), meme format que config/ennemis.json, plus les champs etat, avant et nouveaute. Ce n'est PAS le fichier du jeu : il contient des mecaniques non codees. Tableau lisible genere : python -m outils.tableau_proposition_ennemis",
+  "ennemis": [
+    {
+      "id": "ENM_PAT_LE_PIRATE",
+      "nom": "Pat le Pirate",
+      "etat": "modifie",
+      "avant": "50 PV, dégâts 5",
+      "image": "assets/ennemis/pat_le_pirate.png",
+      "taille": "S",
+      "pv": 25,
+      "valeurs": {
+        "degats": { "base": 3, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_NETTOYEUR",
+      "nom": "Le nettoyeur",
+      "etat": "modifie",
+      "avant": "25 PV, dégâts 7 ×2",
+      "image": "assets/ennemis/le_nettoyeur.png",
+      "taille": "S",
+      "placement": "PROTEGE_ARRIERE",
+      "pv": 10,
+      "valeurs": {
+        "degats": { "base": 3, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE", "repetitions": 2 } ]
+      ]
+    },
+    {
+      "id": "ENM_PETIT_JEAN",
+      "nom": "Petit Jean",
+      "etat": "modifie",
+      "avant": "100 PV, dégâts 2, bouclier 6",
+      "image": "assets/ennemis/petit_jean.png",
+      "taille": "S",
+      "placement": "PROTECTEUR_AVANT",
+      "pv": 45,
+      "valeurs": {
+        "degats": { "base": 1, "augmentation": 1, "tous_les": 3 },
+        "bouclier": { "base": 4 }
+      },
+      "actions": [
+        [
+          { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE" },
+          { "nature": "BOUCLIER", "valeur": "bouclier", "cible": "SOI_MEME" }
+        ],
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_PUZZLE",
+      "nom": "Le puzzle",
+      "etat": "modifie",
+      "avant": "50 PV, dégâts 5",
+      "image": "assets/ennemis/le_puzzle.png",
+      "taille": "S",
+      "pv": 25,
+      "valeurs": {
+        "degats": { "base": 2, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "TOUS_MODULES" } ]
+      ]
+    },
+    {
+      "id": "ENM_MIROIR",
+      "nom": "Miroir",
+      "etat": "modifie",
+      "avant": "50 PV, dégâts 2, renvoi 5",
+      "image": "assets/ennemis/miroir.png",
+      "taille": "S",
+      "pv": 25,
+      "valeurs": {
+        "degats": { "base": 1, "augmentation": 1, "tous_les": 3 },
+        "renvoi": { "base": 3 }
+      },
+      "actions": [
+        [
+          { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE" },
+          { "nature": "RENVOI", "valeur": "renvoi", "cible": "ALLIE_AVANT_SINON_ARRIERE" }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_BOSS_PIRATES",
+      "nom": "Le Boss des pirates",
+      "etat": "inchange",
+      "image": "assets/ennemis/boss_pirates.png",
+      "taille": "M",
+      "emplacements": 2,
+      "pv": 150,
+      "valeurs": {
+        "degats": { "base": 5, "augmentation": 2, "tous_les": 3 },
+        "bouclier": { "base": 10 }
+      },
+      "actions": [
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "TOUS_MODULES" } ],
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "TOUS_MODULES" } ],
+        [
+          { "nature": "ATTAQUE", "valeur": "degats", "cible": "TOUS_MODULES" },
+          { "nature": "BOUCLIER", "valeur": "bouclier", "cible": "SOI_MEME" }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_LA_MECHE",
+      "nom": "La Mèche",
+      "etat": "nouveau",
+      "image": null,
+      "taille": "S",
+      "pv": 15,
+      "valeurs": {
+        "degats": { "base": 1, "augmentation": 2, "tous_les": 1 }
+      },
+      "actions": [
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_GROS_CANON",
+      "nom": "Le Gros Canon",
+      "etat": "nouveau",
+      "nouveaute": "Étape sans effet (« se prépare »)",
+      "image": null,
+      "taille": "S",
+      "pv": 50,
+      "valeurs": {
+        "degats": { "base": 12, "augmentation": 1, "tous_les": 3 },
+        "bouclier": { "base": 6 }
+      },
+      "actions": [
+        [ { "nature": "BOUCLIER", "valeur": "bouclier", "cible": "SOI_MEME" } ],
+        [],
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_TIREUR_D_ELITE",
+      "nom": "Le Tireur d'élite",
+      "etat": "nouveau",
+      "nouveaute": "Attaque sur le module principal",
+      "image": null,
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "degats": { "base": 3, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PRINCIPAL" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_SABOTEUR",
+      "nom": "Le Saboteur",
+      "etat": "nouveau",
+      "nouveaute": "Verrouillage posé sur un module (les coups des ennemis font + Verrouillage)",
+      "image": null,
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "verrouillage": { "base": 2, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "VERROUILLAGE", "valeur": "verrouillage", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_L_INCENDIAIRE",
+      "nom": "L'Incendiaire",
+      "etat": "nouveau",
+      "nouveaute": "Incendie posé par un ennemi sur un module",
+      "image": null,
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "incendie": { "base": 2, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "INCENDIE", "valeur": "incendie", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_MECANO",
+      "nom": "Le Mécano",
+      "etat": "nouveau",
+      "nouveaute": "Réparation d'un allié, cible « allié le plus abîmé »",
+      "image": null,
+      "taille": "S",
+      "pv": 25,
+      "valeurs": {
+        "reparation": { "base": 5, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "REPARATION", "valeur": "reparation", "cible": "ALLIE_LE_PLUS_ABIME" } ]
+      ]
+    }
+  ]
+}

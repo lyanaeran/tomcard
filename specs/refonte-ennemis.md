@@ -6,6 +6,12 @@ demande de l'utilisateur, après la simulation de référence du même jour
 chiffrées de ce document sont des **propositions de l'agent (valeurs inventées)** tant qu'elles ne
 sont pas marquées « décision utilisateur ».*
 
+**Tous les ennemis proposés** (valeurs revues et nouveaux ennemis), au format de
+`config/ennemis.json` : [proposition-ennemis.json](proposition-ennemis.json), avec leur tableau
+lisible **généré** [proposition-ennemis.md](proposition-ennemis.md) (PV et valeurs aux tours 1 à 6,
+et avec les coefficients ×1,5 et ×2). C'est là qu'on modifie les valeurs proposées, puis
+`python -m outils.tableau_proposition_ennemis`.
+
 ## 1. Décisions de l'utilisateur (2026-11-28)
 
 1. **Les niveaux 2 à 5 peuvent rester faciles** : c'est le moment où le joueur construit son deck.
