@@ -418,7 +418,9 @@ Valeurs de base du 2026-11-28 (`specs/refonte-ennemis.md`, décisions utilisateu
 - **Prime** (`flotte_prime`) : sa **difficulté** (`DifficultePrime` : nombre d'ennemis et
   coefficient) est tirée **avec les propositions du niveau** (`deroulement.difficultes_niveau`) et
   affichée au choix du niveau ; le choix la note dans la partie (`Partie.prime`, sauvegardée) et le
-  combat la reprend. Nombre et coefficient sont tirés **indépendamment** (décisions utilisateur du
+  combat la reprend. Deux Primes d'un même niveau n'ont jamais la même difficulté (tirage sans
+  remise parmi les combinaisons, `tirer_difficultes_primes`). Nombre et coefficient sont tirés
+  **indépendamment** (décisions utilisateur du
   2026-11-28, `specs/refonte-ennemis.md`) : niveaux 2 à 5, **1 ou 2 ennemis, ×1, ×1,5 ou ×2** ;
   à partir du niveau 6, **1 à 3 ennemis, ×1,5 à ×3** (borne basse ×1,5 : proposition ; après le
   niveau 10, provisoirement comme les niveaux 6 à 9). Ennemis tirés au sort parmi ceux à 1 case.

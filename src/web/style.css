@@ -2093,8 +2093,8 @@ body {
 }
 
 /* Difficulte d'une Prime au choix du niveau (specs/refonte-ennemis.md) : une petite tete de mort
-   par ennemi, une barre vide a x1 et pleine a x5 (couleur fixee par app.js, du vert au rouge), et
-   le coefficient ecrit. */
+   par ennemi et une barre vide a x1, pleine a x5 (couleur fixee par app.js, du vert au rouge),
+   sans texte. */
 .difficulte-prime {
     display: flex;
     align-items: center;
@@ -2102,20 +2102,22 @@ body {
     margin-top: 0.3rem;
 }
 
+/* Largeur de 3 tetes : la barre est au meme endroit sur toutes les Primes */
 .tetes-de-mort {
     display: flex;
     gap: 0.15rem;
+    min-width: calc(3 * 1.6rem + 2 * 0.15rem);
 }
 
 .tete-de-mort {
-    width: 1.3rem;
-    height: 1.3rem;
+    width: 1.6rem;
+    height: 1.6rem;
 }
 
 .barre-difficulte {
     position: relative;
-    width: 6rem;
-    height: 0.6rem;
+    width: 8rem;
+    height: 0.8rem;
     border: 1px solid #8a93a8;
     border-radius: 3px;
     background: rgba(10, 14, 30, 0.8);
@@ -2129,8 +2131,3 @@ body {
     bottom: 0;
 }
 
-.coefficient-difficulte {
-    font-size: 0.8rem;
-    font-weight: bold;
-    color: #ffd43b;
-}

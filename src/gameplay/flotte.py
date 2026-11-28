@@ -129,12 +129,25 @@ class DifficultePrime:
         return float((self.coefficient - 1) / (COEFFICIENT_BARRE_PLEINE - 1))
 
 
+def difficultes_possibles(niveau: int) -> list[DifficultePrime]:
+    """Toutes les difficultes de Prime de ce niveau : chaque nombre d'ennemis avec chaque coefficient."""
+    debut = niveau <= DERNIER_NIVEAU_DEBUT
+    return [
+        DifficultePrime(nombre, coefficient)
+        for nombre in (NOMBRES_ENNEMIS_DEBUT if debut else NOMBRES_ENNEMIS_SUITE)
+        for coefficient in (COEFFICIENTS_DEBUT if debut else COEFFICIENTS_SUITE)
+    ]
+
+
 def tirer_difficulte_prime(niveau: int, aleatoire: random.Random) -> DifficultePrime:
     """Nombre d'ennemis et coefficient d'une Prime de ce niveau, tires independamment."""
-    debut = niveau <= DERNIER_NIVEAU_DEBUT
-    nombre = aleatoire.choice(NOMBRES_ENNEMIS_DEBUT if debut else NOMBRES_ENNEMIS_SUITE)
-    coefficient = aleatoire.choice(COEFFICIENTS_DEBUT if debut else COEFFICIENTS_SUITE)
-    return DifficultePrime(nombre, coefficient)
+    return tirer_difficultes_primes(niveau, 1, aleatoire)[0]
+
+
+def tirer_difficultes_primes(niveau: int, nombre: int, aleatoire: random.Random) -> list[DifficultePrime]:
+    """Difficultes de `nombre` Primes proposees au meme niveau, toutes differentes par le nombre
+    d'ennemis ou le coefficient (decision utilisateur, 2026-11-28)."""
+    return aleatoire.sample(difficultes_possibles(niveau), nombre)
 
 
 def ennemis_standard(modeles: dict[str, Ennemi]) -> list[Ennemi]:

@@ -69,6 +69,10 @@ et avec les coefficients ×1,5 et ×2). C'est là qu'on modifie les valeurs prop
     **Miroir** n'augmentent plus avec les tours ; le **Renvoi de Miroir** augmente de 1 tous les
     3 tours ; **le Gros Canon** passe à **20 PV**, et ses dégâts partent de **10** et augmentent de
     **1 par tour** (12 à son premier tir, au tour 3). Les autres valeurs du tableau sont acceptées.
+24. **Affichage d'une Prime au choix du niveau** : seulement les têtes de mort et la barre, **sans
+    texte** (ni description, ni coefficient écrit).
+25. **Les Primes d'un même niveau ont toutes une difficulté différente**, par le nombre d'ennemis ou
+    par le coefficient.
 
 ## 2. Constat (simulation de référence, deck de départ, 30 combats par flotte)
 
@@ -141,7 +145,8 @@ Chaque Prime proposée au choix du niveau affiche (**décision utilisateur, 2026
 
 - une **petite tête de mort par ennemi** (une grosse, plus tard, pour un ennemi sur 2 cases) ;
 - une **barre de difficulté** : vide pour le coefficient ×1, pleine pour ×5, remplie en proportion
-  entre les deux (proposition : ×2 remplit un quart de la barre, ×3 la moitié).
+  entre les deux (×2 remplit un quart de la barre, ×3 la moitié) ;
+- **rien d'autre** : ni la description de la Prime, ni le coefficient écrit (décision 24).
 
 La flotte (nombre d'ennemis et coefficient) est donc tirée **au moment des propositions**, et non
 plus au début du combat. Il faut une icône de tête de mort (petite et grosse) : à dessiner, comme

@@ -55,14 +55,13 @@ ESPACEMENT_IMAGE_TEXTE = 16
 ESPACEMENT_LIGNES = 16
 Y_HAUT = HAUTEUR_FENETRE - 140
 
-# Difficulte d'une Prime (specs/refonte-ennemis.md) : une petite tete de mort par ennemi, une barre
-# vide a x1 et pleine a x5, du vert au rouge, et le coefficient ecrit. Meme affichage que le web.
+# Difficulte d'une Prime (specs/refonte-ennemis.md) : une petite tete de mort par ennemi et une barre
+# vide a x1, pleine a x5, du vert au rouge, sans texte (decision utilisateur). Meme affichage que le web.
 ICONE_ENNEMI = str(RACINE / "assets" / "interface" / "icones" / "ennemi.png")
-TAILLE_TETE = 26
-LARGEUR_BARRE, HAUTEUR_BARRE = 110, 10
+TAILLE_TETE = 30
+LARGEUR_BARRE, HAUTEUR_BARRE = 160, 14
 COULEUR_CADRE_BARRE = (138, 147, 168)
 COULEUR_FOND_BARRE = (10, 14, 30)
-COULEUR_COEFFICIENT = (255, 212, 59)
 
 
 def _rect_candidat(index: int, _total: int) -> tuple[float, float, float, float]:
@@ -164,9 +163,13 @@ class EcranChoixNiveau(pyglet.window.Window):
             description, x=x_texte + 20, y=y + hauteur - 52, anchor_x="left", anchor_y="top",
             font_size=13, color=(*COULEUR_DESCRIPTION, 255), batch=lot,
         )
-        elements = [cadre_image, sprite, cadre_texte, titre_label, description_label]
+        elements = [cadre_image, sprite, cadre_texte, titre_label]
         if self.difficultes[index] is not None:
-            elements.extend(_dessiner_difficulte(self.difficultes[index], x_texte + 20, y + 22, lot))
+            # Prime : seulement les tetes de mort et la barre, a la place du texte (decision
+            # utilisateur, 2026-11-28)
+            elements.extend(_dessiner_difficulte(self.difficultes[index], x_texte + 20, y + hauteur - 66, lot))
+        else:
+            elements.append(description_label)
         return elements
 
     def on_mouse_motion(self, x: int, y: int, dx: int, dy: int) -> None:
@@ -194,7 +197,7 @@ class EcranChoixNiveau(pyglet.window.Window):
 
 
 def _dessiner_difficulte(difficulte: DifficultePrime, x: float, y_centre: float, lot: pyglet.graphics.Batch) -> list:
-    """Tetes de mort, barre de difficulte et coefficient, sur une ligne a partir de x."""
+    """Tetes de mort et barre de difficulte, sur une ligne a partir de x."""
     elements = []
     for numero in range(difficulte.nombre_ennemis):
         elements.append(
@@ -213,11 +216,4 @@ def _dessiner_difficulte(difficulte: DifficultePrime, x: float, y_centre: float,
     couleur = (int(40 + 200 * remplissage), int(200 - 160 * remplissage), 60)
     largeur = max(4, (LARGEUR_BARRE - 2) * remplissage)
     elements.append(shapes.Rectangle(x_barre + 1, y_barre + 1, largeur, HAUTEUR_BARRE - 2, color=couleur, batch=lot))
-    coefficient = f"×{float(difficulte.coefficient):g}".replace(".", ",")
-    elements.append(
-        pyglet.text.Label(
-            coefficient, x=x_barre + LARGEUR_BARRE + 10, y=y_centre, anchor_x="left", anchor_y="center",
-            font_size=12, weight="bold", color=(*COULEUR_COEFFICIENT, 255), batch=lot,
-        )
-    )
     return elements

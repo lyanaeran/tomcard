@@ -20,7 +20,7 @@ const DUREE_INFOBULLE_MODULE_MS = 4000;
 // Cache-Control, et Safari iOS garde volontiers une vieille version de ces
 // fichiers en cache malgre un rechargement simple. A incrementer a chaque
 // modification de app.js/bridge.py qui change le contrat entre les deux.
-const VERSION_CACHE = "111";
+const VERSION_CACHE = "113";
 
 // Emplacements des 4 modules equipes, mesures sur assets/modules/principal.png
 // (978x965) - memes reperes que _EMPLACEMENTS_MODULES_IMAGE dans
@@ -1594,8 +1594,8 @@ const LIBELLES_TYPE_ETAPE = {
     BOSS: ["assets/prochain_niveau/boss.png", "Boss", "Combattre le Boss !"],
 };
 
-// Difficulte d'une Prime (specs/refonte-ennemis.md) : une petite tete de mort par ennemi, et une
-// barre vide a x1, pleine a x5, du vert au rouge. Nombre et coefficient viennent du gameplay
+// Difficulte d'une Prime (specs/refonte-ennemis.md) : une petite tete de mort par ennemi et une
+// barre vide a x1, pleine a x5, du vert au rouge, sans texte (decision utilisateur). Nombre et coefficient viennent du gameplay
 // (deroulement.difficultes_niveau, via bridge.py) : rien n'est calcule ici.
 function htmlDifficultePrime(difficulte) {
     const tetes = Array.from({ length: difficulte.nombre_ennemis }, () =>
@@ -1604,12 +1604,10 @@ function htmlDifficultePrime(difficulte) {
     const remplissage = Math.round(difficulte.remplissage * 100);
     // Teinte du vert (120) au rouge (0) selon le remplissage
     const teinte = Math.round(120 * (1 - difficulte.remplissage));
-    const coefficient = `×${String(difficulte.coefficient).replace(".", ",")}`;
     return `
-        <div class="difficulte-prime" title="Difficulté ${coefficient}">
+        <div class="difficulte-prime">
             <span class="tetes-de-mort">${tetes}</span>
             <span class="barre-difficulte"><span style="width: ${Math.max(remplissage, 4)}%; background: hsl(${teinte}, 75%, 45%)"></span></span>
-            <span class="coefficient-difficulte">${coefficient}</span>
         </div>`;
 }
 
@@ -1623,7 +1621,8 @@ function afficherChoixNiveau(resultat) {
         .map((type, index) => {
             const [image, titre, description] = LIBELLES_TYPE_ETAPE[type];
             const difficulte = resultat.difficultes[index];
-            const texte = difficulte ? description + htmlDifficultePrime(difficulte) : description;
+            // Prime : seulement les tetes de mort et la barre, a la place du texte
+            const texte = difficulte ? htmlDifficultePrime(difficulte) : description;
             return construireLigneChoixHtml(String(index), image, titre, texte);
         })
         .join("");

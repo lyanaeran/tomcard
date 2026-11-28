@@ -121,8 +121,10 @@ remplace les pistes encore ouvertes en §2 pour la Station service et la cadence
   - Reste (5/6) **Prime** (combat)
 - **Difficulté d'une Prime** (décisions utilisateur du 2026-11-28, remplace « 1 ennemi jusqu'au
   niveau 5, puis 2 ») : **nombre d'ennemis et coefficient** tirés avec les propositions et
-  **affichés au choix du niveau** (une petite tête de mort par ennemi, une barre de difficulté vide
-  à ×1 et pleine à ×5, le coefficient écrit). Niveaux 2 à 5 : 1 ou 2 ennemis, jusqu'à ×2 ; ensuite
+  **affichés au choix du niveau**, à la place du texte de la Prime : une petite tête de mort par
+  ennemi et une barre de difficulté vide à ×1, pleine à ×5, sans le coefficient écrit. **Deux
+  Primes d'un même niveau ont toujours une difficulté différente** (nombre d'ennemis ou
+  coefficient). Niveaux 2 à 5 : 1 ou 2 ennemis, jusqu'à ×2 ; ensuite
   1 à 3 ennemis, jusqu'à ×3. **Implémenté** (combat.md §13.4, `deroulement.difficultes_niveau` /
   `choisir_etape`). Après le niveau 10 : à définir (`specs/refonte-ennemis.md`)
 - **Doublons de modules autorisés** (remplace la piste "interdire les doublons" de §5) : posséder

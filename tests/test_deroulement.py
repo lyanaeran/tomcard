@@ -84,6 +84,16 @@ def test_chaque_prime_proposee_a_sa_difficulte_et_les_autres_aucune():
         assert [d is not None for d in difficultes] == [p == TypeEtape.PRIME for p in propositions]
 
 
+def test_les_primes_d_un_meme_niveau_ont_toutes_une_difficulte_differente():
+    """Decision utilisateur (2026-11-28) : par le nombre d'ennemis ou par le coefficient."""
+    for graine in range(40):
+        partie = nouvelle_partie(random.Random(graine))
+        for niveau in range(2, 10):
+            partie.niveau = niveau
+            primes = [d for d in deroulement.difficultes_niveau(partie) if d is not None]
+            assert len(set(primes)) == len(primes)
+
+
 def test_choisir_une_prime_note_sa_difficulte_pour_le_combat():
     partie = _partie_au_niveau_2()
     # Premier niveau qui propose une Prime
