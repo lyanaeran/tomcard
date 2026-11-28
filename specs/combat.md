@@ -408,6 +408,12 @@ Valeurs de base du 2026-11-28 (`specs/refonte-ennemis.md`, décisions utilisateu
 | Petit Jean | 45 | dégâts 1, bouclier 4 | ① attaque + bouclier sur soi ② attaque |
 | Le puzzle | 25 | dégâts 2 (+1 / 3 tours) | ① attaque tous les modules |
 | Miroir | 25 | dégâts 1, renvoi 3 (+1 / 3 tours) | ① attaque + renvoi sur un allié avant (lui-même s'il est seul) |
+| La Mèche | 15 | dégâts 1 (+2 / tour) | ① attaque le plus proche (1, 3, 5, 7…) |
+| Le Gros Canon | 20 | dégâts 10 (+1 / tour), bouclier 6 | ① bouclier sur soi ② se prépare ③ attaque le plus proche (12 au premier tir) |
+| Le Tireur d'élite | 20 | dégâts 3 (+1 / 3 tours) | ① attaque le module principal |
+| Le Saboteur | 20 | verrouillage 2 (+1 / 3 tours) | ① Verrouillage sur le module le plus proche |
+| L'Incendiaire | 20 | incendie 2 (+1 / 3 tours) | ① Incendie sur le module le plus proche |
+| Le Mécano | 25 | réparation 5 (+1 / 3 tours) | ① répare l'allié le plus abîmé |
 | Le Boss des pirates (M, 2 cases) | 150 | dégâts 5 (+2 / 3 tours), bouclier 10 | ① attaque tous ② attaque tous ③ attaque tous + bouclier sur soi |
 
 - **Miroir** (décision utilisateur) : il pose un **renvoi**, valable de la pose jusqu'à la fin du

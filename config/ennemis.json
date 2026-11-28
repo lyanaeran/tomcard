@@ -95,6 +95,87 @@
           { "nature": "BOUCLIER", "valeur": "bouclier", "cible": "SOI_MEME" }
         ]
       ]
+    },
+    {
+      "id": "ENM_LA_MECHE",
+      "nom": "La Mèche",
+      "image": "assets/ennemis/la_meche.png",
+      "taille": "S",
+      "pv": 15,
+      "valeurs": {
+        "degats": { "base": 1, "augmentation": 2, "tous_les": 1 }
+      },
+      "actions": [
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_GROS_CANON",
+      "nom": "Le Gros Canon",
+      "image": "assets/ennemis/le_gros_canon.png",
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "degats": { "base": 10, "augmentation": 1, "tous_les": 1 },
+        "bouclier": { "base": 6 }
+      },
+      "actions": [
+        [ { "nature": "BOUCLIER", "valeur": "bouclier", "cible": "SOI_MEME" } ],
+        [],
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_TIREUR_D_ELITE",
+      "nom": "Le Tireur d'élite",
+      "image": "assets/ennemis/le_tireur_d_elite.png",
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "degats": { "base": 3, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "ATTAQUE", "valeur": "degats", "cible": "PRINCIPAL" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_SABOTEUR",
+      "nom": "Le Saboteur",
+      "image": "assets/ennemis/le_saboteur.png",
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "verrouillage": { "base": 2, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "VERROUILLAGE", "valeur": "verrouillage", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_L_INCENDIAIRE",
+      "nom": "L'Incendiaire",
+      "image": "assets/ennemis/l_incendiaire.png",
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "incendie": { "base": 2, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "INCENDIE", "valeur": "incendie", "cible": "PROXIMITE" } ]
+      ]
+    },
+    {
+      "id": "ENM_LE_MECANO",
+      "nom": "Le Mécano",
+      "image": "assets/ennemis/le_mecano.png",
+      "taille": "S",
+      "pv": 25,
+      "valeurs": {
+        "reparation": { "base": 5, "augmentation": 1, "tous_les": 3 }
+      },
+      "actions": [
+        [ { "nature": "REPARATION", "valeur": "reparation", "cible": "ALLIE_LE_PLUS_ABIME" } ]
+      ]
     }
   ]
 }

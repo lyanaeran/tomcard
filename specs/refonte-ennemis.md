@@ -245,9 +245,11 @@ Le Boss des pirates reste seul. Plusieurs boss tirés au sort sont prévus (comb
    d'une dizaine de PV par combat facile avec un deck de départ, et les fourchettes de coefficient.
 3. **Lots B et C : mécaniques codées le 2026-11-28** (étape vide, cible principal, Incendie et
    Verrouillage posés sur un module, réparation d'un allié, combat.md §13.2.2), avec leurs textes
-   d'intention sur PC et web, et testées avec les 6 ennemis figés dans `tests/donnees/`. **Les
-   ennemis ne sont pas encore dans `config/ennemis.json`** : ils y entreront avec leurs images
-   (prompt : [generation-images/prompt-ennemis.md](generation-images/prompt-ennemis.md)).
+   d'intention sur PC et web, et testées avec les 6 ennemis figés dans `tests/donnees/`. **Les 6
+   ennemis sont dans le jeu** (`config/ennemis.json`) depuis le 2026-11-28, avec leurs images
+   (planche Gemini `generation-images/nouveaux-ennemis.png`, prompt :
+   [generation-images/prompt-ennemis.md](generation-images/prompt-ennemis.md)) ; ils sont tirés au
+   sort dans les Primes comme les autres.
    **Lot B, nouveaux ennemis sans mécanique nouvelle** : la Mèche ; le Gros Canon avec l'étape
    « rien ». Images à dessiner.
 4. **Lot C, nouveaux ennemis à mécanique nouvelle** : Tireur d'élite (cible principal), Saboteur

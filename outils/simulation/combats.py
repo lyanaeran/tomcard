@@ -185,8 +185,9 @@ class Controle:
         if self._intentions:
             for evenement in combat.journal[self._taille_journal:]:
                 if evenement.nature == NatureEvenement.ATTAQUE and id(evenement.source) in self._intentions:
+                    # Sans le Verrouillage du module touche (pose par Le Saboteur), qui s'y ajoute
                     verifier(
-                        evenement.valeur in self._intentions[id(evenement.source)],
+                        evenement.valeur - (evenement.dont_verrouillage or 0) in self._intentions[id(evenement.source)],
                         "attaque ennemie differente de son intention",
                     )
             self._intentions = {}

@@ -28,12 +28,17 @@ ENTETE = """# Ennemis (refonte) — tableau généré
 
 COLONNES = ["Id", "Nom", "Taille", "Cases", "Placement", "PV", "Valeurs", "Cycle d'actions", "Tours 1 à 6"]
 
-NATURES = {"ATTAQUE": "Attaque", "BOUCLIER": "Bouclier", "RENVOI": "Renvoi"}
+NATURES = {
+    "ATTAQUE": "Attaque", "BOUCLIER": "Bouclier", "RENVOI": "Renvoi", "INCENDIE": "Incendie",
+    "VERROUILLAGE": "Verrouillage", "REPARATION": "Répare",
+}
 CIBLES = {
     "PROXIMITE": "le plus proche",
     "TOUS_MODULES": "tous les modules",
     "SOI_MEME": "soi-même",
     "ALLIE_AVANT_SINON_ARRIERE": "un allié avant, sinon arrière",
+    "PRINCIPAL": "le module principal",
+    "ALLIE_LE_PLUS_ABIME": "l'allié le plus abîmé",
 }
 
 
@@ -68,7 +73,7 @@ def tableau_markdown(fichier_json: Path = FICHIER_JSON) -> str:
     lignes = ["| " + " | ".join(COLONNES) + " |", "|" + "|".join("---" for _ in COLONNES) + "|"]
     for ennemi in ennemis:
         cycle = "<br>".join(
-            f"{numero}. " + " + ".join(_effet(effet) for effet in etape)
+            f"{numero}. " + (" + ".join(_effet(effet) for effet in etape) or "se prépare (rien)")
             for numero, etape in enumerate(ennemi.actions, start=1)
         )
         valeurs = [

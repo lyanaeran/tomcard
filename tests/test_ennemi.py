@@ -33,12 +33,16 @@ def _en_combat(id_ennemi: str, coefficient=1) -> Ennemi:
 # --- config/ennemis.json ---
 
 
-def test_les_six_ennemis_actuels_sont_dans_le_json():
+def test_les_ennemis_actuels_sont_dans_le_json():
     ennemis = charger_ennemis()
 
     assert sorted(ennemis) == sorted([
         "ENM_PAT_LE_PIRATE", "ENM_LE_NETTOYEUR", "ENM_PETIT_JEAN", "ENM_LE_PUZZLE", "ENM_MIROIR", "ENM_BOSS_PIRATES",
+        # Nouveaux ennemis du 2026-11-28 (specs/refonte-ennemis.md)
+        "ENM_LA_MECHE", "ENM_LE_GROS_CANON", "ENM_LE_TIREUR_D_ELITE", "ENM_LE_SABOTEUR", "ENM_L_INCENDIAIRE",
+        "ENM_LE_MECANO",
     ])
+    assert all(Path(FICHIER_ENNEMIS.parents[1] / ennemi.image).exists() for ennemi in ennemis.values())
     assert ennemis["ENM_BOSS_PIRATES"].emplacements == 2
 
 
