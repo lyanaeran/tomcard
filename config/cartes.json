@@ -262,7 +262,7 @@
       "persistante": false,
       "jouable": "oui",
       "refonte": true,
-      "description": "Inflige {degats} dégâts à un ennemi, deux fois.",
+      "description": "Inflige {degats} dégâts à un ennemi.",
       "valeurs": { "degats": 3 },
       "effets": [
         { "nature": "DEGATS", "valeur": "degats" }
@@ -569,7 +569,7 @@
       "jouable": "oui",
       "refonte": true,
       "description": "Renvoi {renvoi} sur un module : il renvoie à l'attaquant les dégâts reçus.",
-      "valeurs": { "renvoi": 5 },
+      "valeurs": { "renvoi": 3 },
       "effets": [
         { "nature": "RENVOI", "valeur": "renvoi" }
       ]
@@ -611,7 +611,7 @@
       "jouable": "oui",
       "refonte": true,
       "description": "Renvoi {renvoi} sur tous vos modules.",
-      "valeurs": { "renvoi": 4 },
+      "valeurs": { "renvoi": 2 },
       "effets": [
         { "nature": "RENVOI", "valeur": "renvoi" }
       ]
@@ -631,7 +631,7 @@
       "jouable": "oui",
       "refonte": true,
       "description": "Donne {bouclier} de bouclier et Renvoi {renvoi} au module principal.",
-      "valeurs": { "bouclier": 5, "renvoi": 5 },
+      "valeurs": { "bouclier": 5, "renvoi": 3 },
       "effets": [
         { "nature": "BOUCLIER", "valeur": "bouclier" },
         { "nature": "RENVOI", "valeur": "renvoi" }
@@ -836,7 +836,7 @@
       "persistante": false,
       "jouable": "oui",
       "refonte": true,
-      "description": "Inflige {degats} dégâts à un ennemi, deux fois.",
+      "description": "Inflige {degats} dégâts à un ennemi.",
       "valeurs": { "degats": 4 },
       "effets": [
         { "nature": "DEGATS", "valeur": "degats" }

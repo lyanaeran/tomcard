@@ -38,8 +38,8 @@ sections : [specs.md](specs.md).*
   secondaires, ou au principal en limitant ces cartes (modules-cartes.md §12.4)
 - **Renvoi de Miroir** : traité comme un stock pour le tour, qui diminue à chaque coup renvoyé
   (interprétation à valider, combat.md §13.3)
-- **Flottes par niveau** : difficulté par niveau (coefficient des ennemis, tailles S/M/L, nombre
-  d'ennemis), plusieurs boss. Les simulations montrent des niveaux 2 à 5 et un Boss trop faciles
+- **Flottes par niveau** (en cours : [refonte-ennemis.md](refonte-ennemis.md) ; difficulté des Primes
+  codée le 2026-11-28) : niveaux après 10, tailles S/M/L, plusieurs boss. Les simulations montrent des niveaux 2 à 5 et un Boss trop faciles
   (combat.md §13.4)
 - **PV et valeurs provisoires** à régler par simulation : principal 60, Lanceur 20, boucliers de
   Petit Jean et du Boss, renvoi de Miroir, augmentations des ennemis (combat.md §13.3, §13.5)
@@ -86,6 +86,9 @@ cartes (§7) et la boucle de récompenses (§2.1, §6) stabilisés.
   intensité (bouclier, incendie, renvoi, leurre) le sont (combat.md §3.5). Réflexion d'origine,
   en partie dépassée, avec des pistes encore ouvertes (boucliers à seuil et à plafond) :
   [refonte-buffs-debuffs.md](refonte-buffs-debuffs.md)
+- **Aide en combat** (demande de l'utilisateur, 2026-11-28) : expliquer les mécaniques **présentes
+  dans le combat en cours** (statuts qui baissent de 1 par tour, Renvoi, Verrouillage, Surcharge,
+  lancements, fuite…), par exemple un bouton d'aide qui n'affiche que ce qui sert dans ce combat
 - **Nouveaux ennemis** : par exemple un ennemi qui vise le module principal, qui pose de
   l'incendie ou un debuff sur le joueur
 - **Modules secondaires sacrifiables** : la règle est codée (seuls les PV du principal

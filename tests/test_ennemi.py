@@ -6,6 +6,8 @@ config/ennemis.json.
 import json
 from fractions import Fraction
 
+from pathlib import Path
+
 import pytest
 
 from src.gameplay.ennemi import (
@@ -13,6 +15,9 @@ from src.gameplay.ennemi import (
     charger_ennemis,
 )
 from src.gameplay.statut import Statut
+
+# Ennemis figes pour les tests de mecanique (pas les valeurs reglables de config/ennemis.json)
+ENNEMIS_MECANIQUE = Path(__file__).parent / "donnees" / "ennemis_mecanique.json"
 
 
 def _entree(id_ennemi: str) -> dict:
@@ -22,18 +27,22 @@ def _entree(id_ennemi: str) -> dict:
 
 
 def _en_combat(id_ennemi: str, coefficient=1) -> Ennemi:
-    return charger_ennemis()[id_ennemi].pour_combat(coefficient)
+    return charger_ennemis(ENNEMIS_MECANIQUE)[id_ennemi].pour_combat(coefficient)
 
 
 # --- config/ennemis.json ---
 
 
-def test_les_six_ennemis_actuels_sont_dans_le_json():
+def test_les_ennemis_actuels_sont_dans_le_json():
     ennemis = charger_ennemis()
 
     assert sorted(ennemis) == sorted([
         "ENM_PAT_LE_PIRATE", "ENM_LE_NETTOYEUR", "ENM_PETIT_JEAN", "ENM_LE_PUZZLE", "ENM_MIROIR", "ENM_BOSS_PIRATES",
+        # Nouveaux ennemis du 2026-11-28 (specs/refonte-ennemis.md)
+        "ENM_LA_MECHE", "ENM_LE_GROS_CANON", "ENM_LE_TIREUR_D_ELITE", "ENM_LE_SABOTEUR", "ENM_L_INCENDIAIRE",
+        "ENM_LE_MECANO",
     ])
+    assert all(Path(FICHIER_ENNEMIS.parents[1] / ennemi.image).exists() for ennemi in ennemis.values())
     assert ennemis["ENM_BOSS_PIRATES"].emplacements == 2
 
 
@@ -76,7 +85,7 @@ def test_les_valeurs_montent_au_fil_des_tours():
 
 
 def test_le_modele_n_est_jamais_modifie_par_le_combat():
-    modele = charger_ennemis()["ENM_PETIT_JEAN"]
+    modele = charger_ennemis(ENNEMIS_MECANIQUE)["ENM_PETIT_JEAN"]
     combat = modele.pour_combat(2)
     combat.subir_degats(30)
     combat.statuts.ajouter(Statut.BOUCLIER, 6)
@@ -145,14 +154,15 @@ def test_le_renvoi_renvoie_jusqu_a_sa_valeur_et_le_protege_encaisse_le_reste():
     assert pat.subir_degats(4).renvoyes == 0 and pat.pv == 42
 
 
-def test_les_renvois_s_additionnent_et_durent_jusqu_au_tour_ennemi_suivant():
+def test_les_renvois_s_additionnent_et_baissent_de_un_par_tour():
     pat = _en_combat("ENM_PAT_LE_PIRATE")
     pat.statuts.ajouter(Statut.RENVOI, 5)
     pat.statuts.ajouter(Statut.RENVOI, 5)
     assert pat.statuts[Statut.RENVOI] == 10
 
     pat.fin_du_tour_du_joueur()
-    assert pat.subir_degats(6).renvoyes == 0 and pat.pv == 44
+    assert pat.statuts[Statut.RENVOI] == 9
+    assert pat.subir_degats(6).renvoyes == 6 and pat.pv == 50
 
 
 def test_l_ennemi_est_detruit_a_zero_pv():
@@ -190,11 +200,19 @@ def test_une_erreur_dans_une_valeur_est_signalee_avec_l_id_de_l_ennemi():
         Ennemi.depuis_dict(entree)
 
 
-def test_une_etape_vide_est_refusee():
+def test_une_etape_vide_est_acceptee_l_ennemi_se_prepare():
+    """Le Gros Canon (decision utilisateur du 2026-11-28) : une etape sans effet."""
     entree = _entree("ENM_PAT_LE_PIRATE")
     entree["actions"].append([])
 
-    with pytest.raises(ValueError, match="au moins un effet"):
+    assert Ennemi.depuis_dict(entree).actions[1] == ()
+
+
+def test_un_cycle_sans_etape_est_refuse():
+    entree = _entree("ENM_PAT_LE_PIRATE")
+    entree["actions"] = []
+
+    with pytest.raises(ValueError, match="au moins une etape"):
         Ennemi.depuis_dict(entree)
 
 

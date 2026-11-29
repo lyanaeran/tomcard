@@ -156,7 +156,8 @@ async function jouer(page, carte, idCase) {
 async function essaiPartieReelle() {
     const page = await ouvrir();
     await nouvellePartie(page, "Essai", true);
-    await page.evaluate(() => choisirEtape("PRIME"));
+    // Premiere Prime proposee (la difficulte est tiree avec les propositions)
+    await page.evaluate(() => choisirEtape(Math.max(0, choixNiveauAffiche.propositions.indexOf("PRIME"))));
     await page.waitForSelector("#app:not(.cachee)");
     await capture(page, "partie_1_debut_de_combat");
     verifier((await page.evaluate(() => etatCourant.main.length)) === 5, "partie : 5 cartes en main au tour 1");

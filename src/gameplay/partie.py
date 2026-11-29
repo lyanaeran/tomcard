@@ -15,13 +15,14 @@ import shutil
 from dataclasses import dataclass
 from enum import Enum, auto
 from datetime import datetime
+from fractions import Fraction
 from pathlib import Path
 
 from src.gameplay.carte import Carte, charger_cartes
 from src.gameplay.combat import Combat
 from src.gameplay.deck import DECK_DE_DEPART
 from src.gameplay.ennemi import charger_ennemis
-from src.gameplay.flotte import Flotte, flotte_asteroides, flotte_boss, flotte_prime
+from src.gameplay.flotte import DifficultePrime, Flotte, flotte_asteroides, flotte_boss, flotte_prime, tirer_difficulte_prime
 from src.gameplay.module import Module, charger_modules
 from src.gameplay.parcours import est_niveau_boss, pool_toutes_cartes, tirer_carte_deck, tirer_carte_recompense
 
@@ -77,6 +78,10 @@ class Partie:
     # choix en attente ; liste vide : victoire sans carte a proposer). Sauvegarde, pour reprendre
     # sur l'ecran de recompense au lieu de rejouer le niveau (deroulement.ecran_de_reprise).
     recompense: list[CartePossedee] | None = None
+    # Difficulte de la Prime choisie au niveau courant (nombre d'ennemis et coefficient, connus au
+    # choix du niveau, specs/refonte-ennemis.md) ; None hors Prime. Sauvegardee : un combat quitte
+    # puis repris garde sa difficulte. Remise a None au passage au niveau suivant.
+    prime: DifficultePrime | None = None
 
     @property
     def principal(self) -> Module:
@@ -135,6 +140,9 @@ def partie_vers_dict(partie: Partie) -> dict:
         },
         "deck": [_carte_vers_dict(carte) for carte in partie.deck],
         "recompense": None if partie.recompense is None else [_carte_vers_dict(carte) for carte in partie.recompense],
+        "prime": None if partie.prime is None else {
+            "nombre_ennemis": partie.prime.nombre_ennemis, "coefficient": str(partie.prime.coefficient),
+        },
     }
 
 
@@ -177,6 +185,8 @@ def partie_depuis_dict(donnees: dict, modeles: dict[str, Module] | None = None) 
             raise SauvegardeObsolete(f"Module {module['module_id']} inconnu de cette version du jeu")
     exemplaires = {module["exemplaire"] for module in donnees["vaisseau"].values() if module is not None}
     recompense = donnees.get("recompense")
+    # Absente des sauvegardes d'avant la refonte des ennemis : pas de Prime en cours
+    prime = donnees.get("prime")
     return Partie(
         id=donnees["id"],
         nom=donnees["nom"],
@@ -191,6 +201,7 @@ def partie_depuis_dict(donnees: dict, modeles: dict[str, Module] | None = None) 
         deck=_cartes_depuis_dict(donnees["deck"], exemplaires),
         version=version,
         recompense=None if recompense is None else _cartes_depuis_dict(recompense, exemplaires),
+        prime=None if prime is None else DifficultePrime(prime["nombre_ennemis"], Fraction(prime["coefficient"])),
     )
 
 
@@ -316,10 +327,14 @@ def _combat(partie: Partie, flotte: Flotte, aleatoire: random.Random) -> Combat:
 
 def combat_depuis_partie(partie: Partie, aleatoire: random.Random | None = None) -> Combat:
     """Combat du niveau courant (specs.md 2.1/2.3/13) : flotte du Boss aux niveaux Boss, sinon
-    flotte Prime (1 ennemi jusqu'au Niveau 5, 2 au-dela), flotte.py."""
+    flotte Prime selon la difficulte choisie (partie.prime ; tiree ici si aucune n'est notee),
+    flotte.py."""
     aleatoire = aleatoire or random.Random(partie.graine + partie.niveau)
     modeles = charger_ennemis()
-    flotte = flotte_boss(modeles) if est_niveau_boss(partie.niveau) else flotte_prime(modeles, partie.niveau, aleatoire)
+    if est_niveau_boss(partie.niveau):
+        flotte = flotte_boss(modeles)
+    else:
+        flotte = flotte_prime(modeles, partie.prime or tirer_difficulte_prime(partie.niveau, aleatoire), aleatoire)
     return _combat(partie, flotte, aleatoire)
 
 
@@ -347,8 +362,11 @@ ARGENT_PAR_ENNEMI_TUE = 5
 
 def gagner_argent_combat(partie: Partie, combat: Combat) -> Partie:
     """Recompense en Argent d'une victoire (specs.md 2.1) : ARGENT_PAR_ENNEMI_TUE par ennemi
-    detruit (le Boss, sur deux cases, compte pour un). Modifie et renvoie `partie`."""
-    partie.argent += ARGENT_PAR_ENNEMI_TUE * len(combat.ennemis_detruits())
+    detruit, multiplie par son coefficient de difficulte, arrondi au plus proche (decision
+    utilisateur du 2026-11-28 : 2 ennemis a x1,5 = 15 ; le Boss, sur deux cases, compte pour un).
+    Modifie et renvoie `partie`."""
+    gain = sum(ARGENT_PAR_ENNEMI_TUE * ennemi.coefficient for ennemi in combat.ennemis_detruits())
+    partie.argent += int(gain + Fraction(1, 2))
     return partie
 
 
@@ -375,8 +393,10 @@ def equiper_module(partie: Partie, modele: Module) -> Module:
 
 
 def avancer_niveau(partie: Partie) -> Partie:
-    """Fait passer la partie au niveau suivant (specs.md 2.4). Modifie et renvoie `partie`."""
+    """Fait passer la partie au niveau suivant (specs.md 2.4) ; la difficulte de la Prime du
+    niveau quitte est oubliee. Modifie et renvoie `partie`."""
     partie.niveau += 1
+    partie.prime = None
     return partie
 
 

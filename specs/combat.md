@@ -117,7 +117,7 @@ Bouclier, incendie, renvoi et leurre sont gérés **ensemble**, de la même faç
 |---|---|---|---|
 | **Bouclier** | Addition | −1 par tour | Absorbe les dégâts avant les PV (5 de bouclier, attaque de 7 : 2 PV perdus) |
 | **Incendie** | Addition | −1 par tour | Inflige son intensité en dégâts à la fin du tour, avant la baisse |
-| **Renvoi** | Addition | Tour suivant (disparaît entièrement) | Renvoie à l'attaquant les dégâts reçus jusqu'à son intensité, qui diminue d'autant ; l'entité encaisse le reste |
+| **Renvoi** | Addition | −1 par tour (décision utilisateur du 2026-11-28 ; il disparaissait avant après un tour) | Renvoie à l'attaquant les dégâts reçus jusqu'à son intensité, qui diminue d'autant ; l'entité encaisse le reste |
 | **Leurre** | Remplacement (non cumulable) | Consommation | Annule entièrement la prochaine attaque reçue, puis disparaît |
 | **Surcharge** | Addition | −1 par tour, sauf si elle est **figée** (Lanceur incandescent) jusqu'à la fin du combat ; les nouvelles poses s'ajoutent toujours | Portée par le **module principal** : +intensité aux dégâts de **chaque coup** des cartes du joueur, quel que soit leur module (chaque cible d'une zone, chaque lancement). Pas sur l'incendie ni sur les dégâts renvoyés. Codée le 2026-11-25 (décisions du 2026-11-16 et du 2026-11-25) |
 | **Verrouillage** | Addition | −1 par tour (à la fin du tour du joueur, avec les autres statuts de l'ennemi) | Porté par un **ennemi** : +intensité aux dégâts de **chaque coup de carte** qu'il reçoit (chaque lancement, chaque coup d'une zone). Pas sur l'incendie ni sur les dégâts renvoyés ; il n'est pas consommé par les coups. Posé à 2 pendant le tour 1 : +2 au tour 1, +1 au tour 2, puis il disparaît. Codé le 2026-11-25, lot 4 (décision du 2026-11-18) |
@@ -146,8 +146,7 @@ entité baissent **ensemble**, à ce moment-là, Surcharge et Verrouillage compr
 
 1. **L'incendie frappe** de son intensité, **absorbé par le bouclier** (jamais renvoyé ni annulé
    par le leurre).
-2. Chaque statut **s'éteint selon sa règle** : bouclier et incendie −1, renvoi retiré, leurre
-   inchangé.
+2. Chaque statut **s'éteint selon sa règle** : bouclier, incendie et renvoi −1, leurre inchangé.
 
 #### 3.5.3 Lien avec les cartes
 
@@ -335,8 +334,9 @@ Exemple : dégâts 6, +1 tous les 2 tours, coefficient 1,5 → 9, 9, 10, 10, 12 
 
 À la création d'un ennemi de combat (`Ennemi.pour_combat(coefficient)`), un **coefficient ≥ 1**
 multiplie toutes ses valeurs, leurs augmentations et ses **PV**, arrondis à l'inférieur. Les
-rythmes ne sont jamais multipliés. Le parcours utilise pour l'instant le coefficient 1
-(`flotte.COEFFICIENT_PARCOURS`).
+rythmes ne sont jamais multipliés. **Les Primes tirent leur coefficient** avec leur nombre
+d'ennemis (§13.4, décisions utilisateur du 2026-11-28) ; le Boss et les Astéroïdes gardent le
+coefficient 1 (`flotte.COEFFICIENT_PARCOURS`).
 
 #### 13.1.5 Format (`config/ennemis.json`)
 
@@ -375,6 +375,12 @@ seule fois, à sa case avant. Un ennemi détruit ne joue plus.
 | Attaque | `TOUS_MODULES` | Chaque module vivant, une attaque chacun |
 | Bouclier, Renvoi | `SOI_MEME` | L'ennemi lui-même |
 | Bouclier, Renvoi | `ALLIE_AVANT_SINON_ARRIERE` | Un ennemi vivant tiré au hasard dans la ligne avant (lui-même compris), sinon dans la ligne arrière, au moment de jouer |
+| Attaque, Incendie, Verrouillage | `PRINCIPAL` | Le module principal, où qu'il soit (Le Tireur d'élite) |
+| Incendie, Verrouillage | `PROXIMITE`, `TOUS_MODULES` | Pose le statut sur le module (L'Incendiaire, Le Saboteur) : l'Incendie brûle à la fin du tour ennemi, absorbé par le bouclier ; le **Verrouillage d'un module** ajoute son intensité à **chaque attaque d'ennemi** qu'il reçoit, puis baisse de 1 à la fin du tour ennemi |
+| Réparation | `ALLIE_LE_PLUS_ABIME` (ou `SOI_MEME`, `ALLIE_AVANT_SINON_ARRIERE`) | Rend la valeur en PV à l'ennemi vivant qui en a perdu le plus (lui-même compris ; à égalité, le premier dans l'ordre de jeu), sans dépasser ses PV max (Le Mécano) |
+
+Une **étape peut être vide** : l'ennemi se prépare, l'intention affiche « Se prépare » (Le Gros
+Canon). Effets d'ennemis ajoutés le 2026-11-28 (`specs/refonte-ennemis.md`, lots B et C).
 
 - **Répétitions** : la cible est choisie **une seule fois**, puis l'effet est répété sur elle. Si
   elle est détruite, les répétitions suivantes sont perdues.
@@ -391,19 +397,32 @@ tirage au hasard n'est pas annoncée. Affichage : interface.md §8.1.
 
 Valeurs à jour et détail tour par tour : `config/ennemis.md` (généré). Résumé :
 
+Valeurs de base du 2026-11-28 (`specs/refonte-ennemis.md`, décisions utilisateur) : un ennemi
+« facile », pensé pour être affronté à deux dès le niveau 2 ; la difficulté vient du coefficient.
+
 | Ennemi | PV | Valeurs | Cycle |
 |---|---|---|---|
-| Pat le Pirate | 50 | dégâts 5 (+1 / 3 tours) | ① attaque le plus proche |
-| Le nettoyeur | 25 | dégâts 7 (+1 / 3 tours) | ① attaque le plus proche ×2 |
-| Petit Jean | 100 | dégâts 2 (+1 / 3 tours), bouclier 6 | ① attaque + bouclier sur soi ② attaque |
-| Le puzzle | 50 | dégâts 5 (+1 / 3 tours) | ① attaque tous les modules |
-| Miroir | 50 | dégâts 2 (+1 / 3 tours), renvoi 5 | ① attaque + renvoi sur un allié avant (lui-même s'il est seul) |
+| Pat le Pirate | 25 | dégâts 3 (+1 / 3 tours) | ① attaque le plus proche |
+| Le nettoyeur | 10 | dégâts 3 (+1 / 3 tours) | ① attaque le plus proche ×2 (« fragile mais dangereux ») |
+| Petit Jean | 45 | dégâts 1, bouclier 4 ; **fuit** | ① attaque + bouclier sur soi ② attaque |
+| Le puzzle | 25 | dégâts 2 (+1 / 3 tours) | ① attaque tous les modules |
+| Miroir | 25 | dégâts 1, renvoi 2 (+1 / 3 tours) | ① attaque + renvoi sur un allié avant (lui-même s'il est seul) |
+| La Mèche | 15 | dégâts 1 (+2 / tour) | ① attaque le plus proche (1, 3, 5, 7…) |
+| Le Gros Canon | 20 | dégâts 10 (+1 / tour), bouclier 6 | ① bouclier sur soi ② se prépare ③ attaque le plus proche (12 au premier tir) |
+| Le Tireur d'élite | 20 | dégâts 3 (+1 / 3 tours) | ① attaque le module principal |
+| Le Saboteur | 20 | verrouillage 2 (+1 / 3 tours) | ① Verrouillage sur le module le plus proche |
+| L'Incendiaire | 20 | incendie 2 (+1 / 3 tours) | ① Incendie sur le module le plus proche |
+| Le Mécano | 25 | réparation 5 (+1 / 3 tours) ; **fuit** | ① répare l'allié le plus abîmé |
 | Le Boss des pirates (M, 2 cases) | 150 | dégâts 5 (+2 / 3 tours), bouclier 10 | ① attaque tous ② attaque tous ③ attaque tous + bouclier sur soi |
 
-- **Miroir** (décision utilisateur) : il pose un **renvoi**, valable de la pose jusqu'à la fin du
-  tour du joueur suivant ; plusieurs renvois s'additionnent. Le renvoi est un **stock pour le
-  tour** qui diminue à chaque coup renvoyé (interprétation à valider) ; l'incendie n'est jamais
-  renvoyé.
+- **Miroir** (décision utilisateur) : il pose un **renvoi** à chaque tour ennemi ; plusieurs
+  renvois s'additionnent. Le renvoi est un **stock** qui diminue à chaque coup renvoyé, et de 1 à
+  chaque fin de tour (décision du 2026-11-28) ; l'incendie n'est jamais renvoyé.
+- **Fuite** (décision utilisateur du 2026-11-28) : un ennemi qui **fuit** (`"fuit": true` : Le
+  Mécano, Petit Jean) part à la fin du tour ennemi, **à partir du tour 10** (`combat.TOUR_DE_FUITE`),
+  **s'il ne reste que des ennemis qui fuient**. Le combat est alors gagné (carte de récompense
+  comme d'habitude), mais un ennemi en fuite n'est pas détruit et **ne rapporte pas d'Argent**.
+  Journal : « X prend la fuite ».
 - **Valeurs inventées, à régler par simulation** : bouclier 6 de Petit Jean, bouclier 10 du Boss,
   renvoi 5 de Miroir, augmentations de +1 tous les 3 tours. PV et dégâts de base repris des
   premiers ennemis du jeu (eux-mêmes inventés, sauf le Boss : 150 PV, 5 dégâts, +2, donnés par
@@ -411,16 +430,22 @@ Valeurs à jour et détail tour par tour : `config/ennemis.md` (généré). Rés
 
 ### 13.4 Composition des flottes (`flotte.py`)
 
-- **Prime** (`flotte_prime`) : 1 ennemi tiré au sort jusqu'au niveau 5, puis 2 à partir du
-  niveau 6, parmi les ennemis à 1 case.
+- **Prime** (`flotte_prime`) : sa **difficulté** (`DifficultePrime` : nombre d'ennemis et
+  coefficient) est tirée **avec les propositions du niveau** (`deroulement.difficultes_niveau`) et
+  affichée au choix du niveau ; le choix la note dans la partie (`Partie.prime`, sauvegardée) et le
+  combat la reprend. Deux Primes d'un même niveau n'ont jamais la même difficulté (tirage sans
+  remise parmi les combinaisons, `tirer_difficultes_primes`). Nombre et coefficient sont tirés
+  **indépendamment** (décisions utilisateur du
+  2026-11-28, `specs/refonte-ennemis.md`) : niveaux 2 à 5, **1 ou 2 ennemis, ×1, ×1,5 ou ×2** ;
+  à partir du niveau 6, **1 à 3 ennemis, ×1 à ×3** (après le niveau 10, provisoirement comme les
+  niveaux 6 à 9). **Parmi les Primes d'un niveau, il y en a toujours une à ×1**. Ennemis tirés au sort parmi ceux à 1 case.
 - **Boss** (`flotte_boss`) : le Boss des pirates seul, sur les deux cases de la colonne du milieu,
   au niveau 10. Plusieurs boss tirés au sort sont prévus à terme, pas codés.
 - **Astéroïdes** (`flotte_asteroides`, aventures.md §2.5) : 3 ennemis.
 - **Placement préféré** (`Ennemi.placement`, `placer_ennemis`) : Petit Jean (`PROTECTEUR_AVANT`) de
   préférence à l'avant, Le nettoyeur (`PROTEGE_ARRIERE`) à l'arrière ; les autres remplissent les
   cases restantes, avant d'abord.
-- **À reprendre** : la difficulté par niveau (coefficient, tailles, nombre d'ennemis). Les
-  simulations montrent des niveaux 2 à 5 trop faciles (a-trancher.md §11).
+- **Refonte en cours** : nouveaux ennemis, Boss, niveaux après 10 (`specs/refonte-ennemis.md`).
 
 ### 13.5 Points de vie des modules
 

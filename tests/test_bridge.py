@@ -244,3 +244,22 @@ def test_editeur_exporte_le_fichier_dans_sa_mise_en_forme(bridge):
 def test_est_admin_web(bridge):
     assert json.loads(bridge.est_admin_web("Thomas")) is True
     assert json.loads(bridge.est_admin_web("Paul")) is False
+
+
+def test_choix_du_niveau_donne_la_difficulte_des_primes_et_le_choix_la_note(bridge):
+    from src.gameplay.partie import nouvelle_partie, partie_vers_json
+
+    partie = nouvelle_partie(random.Random(2))
+    partie.niveau = 2
+    choix = json.loads(bridge.choix_niveau_web(partie_vers_json(partie)))
+    # Premier niveau qui propose une Prime
+    while "PRIME" not in choix["propositions"]:
+        partie.niveau += 1
+        choix = json.loads(bridge.choix_niveau_web(partie_vers_json(partie)))
+    index = choix["propositions"].index("PRIME")
+    difficulte = choix["difficultes"][index]
+
+    assert set(difficulte) == {"nombre_ennemis", "coefficient", "remplissage"}
+    resultat = json.loads(bridge.choisir_etape_web(partie_vers_json(partie), index))
+    assert resultat["ecran"] == "COMBAT"
+    assert resultat["partie"]["prime"]["nombre_ennemis"] == difficulte["nombre_ennemis"]

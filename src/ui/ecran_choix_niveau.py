@@ -12,6 +12,7 @@ Fond de combat reutilise en placeholder (decision utilisateur), a remplacer par 
 import pyglet
 from pyglet import shapes
 
+from src.gameplay.flotte import DifficultePrime
 from src.gameplay.partie import RACINE
 from src.gameplay.parcours import TypeEtape
 from src.gameplay.partie import Partie, deck_de_la_partie
@@ -54,6 +55,14 @@ ESPACEMENT_IMAGE_TEXTE = 16
 ESPACEMENT_LIGNES = 16
 Y_HAUT = HAUTEUR_FENETRE - 140
 
+# Difficulte d'une Prime (specs/refonte-ennemis.md) : une petite tete de mort par ennemi et une barre
+# vide a x1, pleine a x5, du vert au rouge, sans texte (decision utilisateur). Meme affichage que le web.
+ICONE_ENNEMI = str(RACINE / "assets" / "interface" / "icones" / "ennemi.png")
+TAILLE_TETE = 30
+LARGEUR_BARRE, HAUTEUR_BARRE = 160, 14
+COULEUR_CADRE_BARRE = (138, 147, 168)
+COULEUR_FOND_BARRE = (10, 14, 30)
+
 
 def _rect_candidat(index: int, _total: int) -> tuple[float, float, float, float]:
     """Ligne complete (image + rectangle de texte) du candidat a cet index, empilees du haut vers
@@ -71,13 +80,16 @@ class EcranChoixNiveau(pyglet.window.Window):
     """Ecran de choix d'une etape parmi les propositions tirees pour ce niveau (specs.md 2.3/2.4) -
     3 d'ordinaire, une seule (TypeEtape.BOSS) a un niveau Boss."""
 
-    def __init__(self, partie: Partie, propositions: list[TypeEtape]):
+    def __init__(self, partie: Partie, propositions: list[TypeEtape], difficultes: list[DifficultePrime | None]):
         super().__init__(width=LARGEUR_FENETRE, height=HAUTEUR_FENETRE, caption="Space Fight")
         self.partie = partie
         self.propositions = propositions
+        # Difficulte de chaque Prime proposee (deroulement.difficultes_niveau), None hors Prime
+        self.difficultes = difficultes
         self.index_survole: int | None = None
         self.survole_barre: str | None = None
-        self.type_choisi: TypeEtape | None = None
+        # Rang de la proposition choisie, passe a deroulement.choisir_etape
+        self.index_choisi: int | None = None
 
     def on_draw(self) -> None:
         self.clear()
@@ -145,12 +157,20 @@ class EcranChoixNiveau(pyglet.window.Window):
             titre, x=x_texte + 20, y=y + hauteur - 30, anchor_x="left", anchor_y="center",
             font_size=16, color=(*COULEUR_TITRE, 255), batch=lot,
         )
+        # Une seule ligne (descriptions courtes) : le texte multiligne de pyglet perd des espaces
+        # sous Windows (src/ui/CLAUDE.md)
         description_label = pyglet.text.Label(
             description, x=x_texte + 20, y=y + hauteur - 52, anchor_x="left", anchor_y="top",
-            font_size=13, color=(*COULEUR_DESCRIPTION, 255), multiline=True, width=largeur_texte - 40,
-            align="left", batch=lot,
+            font_size=13, color=(*COULEUR_DESCRIPTION, 255), batch=lot,
         )
-        return [cadre_image, sprite, cadre_texte, titre_label, description_label]
+        elements = [cadre_image, sprite, cadre_texte, titre_label]
+        if self.difficultes[index] is not None:
+            # Prime : seulement les tetes de mort et la barre, a la place du texte (decision
+            # utilisateur, 2026-11-28)
+            elements.extend(_dessiner_difficulte(self.difficultes[index], x_texte + 20, y + hauteur - 66, lot))
+        else:
+            elements.append(description_label)
+        return elements
 
     def on_mouse_motion(self, x: int, y: int, dx: int, dy: int) -> None:
         self.index_survole = self._index_a(x, y)
@@ -166,7 +186,7 @@ class EcranChoixNiveau(pyglet.window.Window):
             return
         index = self._index_a(x, y)
         if index is not None:
-            self.type_choisi = self.propositions[index]
+            self.index_choisi = index
 
     def _index_a(self, x: int, y: int) -> int | None:
         total = len(self.propositions)
@@ -174,3 +194,26 @@ class EcranChoixNiveau(pyglet.window.Window):
             if _point_dans_rectangle(x, y, *_rect_candidat(index, total)):
                 return index
         return None
+
+
+def _dessiner_difficulte(difficulte: DifficultePrime, x: float, y_centre: float, lot: pyglet.graphics.Batch) -> list:
+    """Tetes de mort et barre de difficulte, sur une ligne a partir de x."""
+    elements = []
+    for numero in range(difficulte.nombre_ennemis):
+        elements.append(
+            _sprite_ajuste(ICONE_ENNEMI, x + numero * (TAILLE_TETE + 3), y_centre - TAILLE_TETE / 2, TAILLE_TETE, TAILLE_TETE, lot)
+        )
+    x_barre = x + 3 * (TAILLE_TETE + 3) + 12
+    y_barre = y_centre - HAUTEUR_BARRE / 2
+    elements.append(
+        shapes.BorderedRectangle(
+            x_barre, y_barre, LARGEUR_BARRE, HAUTEUR_BARRE, border=1,
+            color=COULEUR_FOND_BARRE, border_color=COULEUR_CADRE_BARRE, batch=lot,
+        )
+    )
+    # Du vert (facile) au rouge (dur) ; un minimum de largeur pour voir la couleur a x1
+    remplissage = difficulte.remplissage
+    couleur = (int(40 + 200 * remplissage), int(200 - 160 * remplissage), 60)
+    largeur = max(4, (LARGEUR_BARRE - 2) * remplissage)
+    elements.append(shapes.Rectangle(x_barre + 1, y_barre + 1, largeur, HAUTEUR_BARRE - 2, color=couleur, batch=lot))
+    return elements

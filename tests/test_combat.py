@@ -4,15 +4,18 @@ Tests unitaires pour src/gameplay/combat.py (combat de la refonte, specs.md 3).
 Vaisseau de test : principal M1 (60 PV, base) et Lanceur de missiles M2 (20 PV, avant gauche).
 """
 
+import dataclasses
 import random
+
+from pathlib import Path
 
 import pytest
 
 from src.gameplay.carte import Carte, CategorieCarte, CibleCarte, Effet, NatureEffet, charger_cartes
 from src.gameplay.carte import RareteCarte
-from src.gameplay.combat import Combat, EtatCombat, NatureEvenement
+from src.gameplay.combat import TOUR_DE_FUITE, Combat, EtatCombat, NatureEvenement
 from src.gameplay.deck import deck_de_depart
-from src.gameplay.ennemi import charger_ennemis
+from src.gameplay.ennemi import NatureEffetEnnemi, charger_ennemis
 from src.gameplay.flotte import Flotte
 from src.gameplay.module import charger_modules
 from src.gameplay.position import Ligne, Position, Colonne
@@ -27,14 +30,17 @@ CARTES = charger_cartes()
 # Valeur de la carte Bouclier (CRT_10), lue dans config/cartes.json pour suivre les reglages
 BOUCLIER_CARTE = CARTES["CRT_10"].valeurs["bouclier"]
 
+# Ennemis figes pour les tests de mecanique (pas les valeurs reglables de config/ennemis.json)
+ENNEMIS_MECANIQUE = Path(__file__).parent / "donnees" / "ennemis_mecanique.json"
+
 
 def _ennemi(id_ennemi="ENM_PAT_LE_PIRATE", coefficient=1):
-    return charger_ennemis()[id_ennemi].pour_combat(coefficient)
+    return charger_ennemis(ENNEMIS_MECANIQUE)[id_ennemi].pour_combat(coefficient)
 
 
 def _ennemis_une_case():
     """Un exemplaire de combat de chaque ennemi sur une seule case."""
-    return [modele.pour_combat() for modele in charger_ennemis().values() if modele.emplacements == 1]
+    return [modele.pour_combat() for modele in charger_ennemis(ENNEMIS_MECANIQUE).values() if modele.emplacements == 1]
 
 
 def _carte(id_carte, module="M1"):
@@ -308,6 +314,119 @@ def test_attaque_au_plus_proche_puis_cycle():
     assert combat.vaisseau.principal.pv_combat == 60
 
 
+# --- Nouveaux ennemis (specs/refonte-ennemis.md, decisions du 2026-11-28) ---
+
+
+def test_le_tireur_d_elite_vise_le_principal_meme_si_un_module_est_plus_proche():
+    combat = _combat({AVANT_GAUCHE: _ennemi("ENM_LE_TIREUR_D_ELITE")})
+    principal = combat.vaisseau.principal
+
+    assert combat.modules_vises(combat.intentions()[0].effets[0]) == [principal]
+    combat.finir_tour()
+
+    assert principal.pv_combat == 60 - 3
+    assert combat.vaisseau.module_d_exemplaire("M2").pv_combat == 20
+
+
+def test_le_saboteur_verrouille_le_module_et_les_attaques_suivantes_frappent_plus_fort():
+    """Le Saboteur joue avant Pat (meme ligne, colonne droite avant la gauche) : Pat profite du
+    Verrouillage le meme tour ; il baisse de 1 a la fin du tour ennemi."""
+    combat = _combat({AVANT_DROITE: _ennemi("ENM_LE_SABOTEUR"), AVANT_GAUCHE: _ennemi()})
+    lanceur = combat.vaisseau.module_d_exemplaire("M2")
+    cible = combat.intentions()[0].effets[0].cible_prevue
+
+    combat.finir_tour()
+
+    assert cible.statuts[Statut.VERROUILLAGE] == 2 - 1
+    if cible is lanceur:
+        assert lanceur.pv_combat == 20 - (5 + 2)
+    attaque = next(e for e in combat.journal if e.nature == NatureEvenement.ATTAQUE and e.cible is lanceur)
+    assert attaque.dont_verrouillage == (2 if cible is lanceur else None)
+
+
+def test_l_incendiaire_met_le_feu_au_module_et_le_bouclier_l_absorbe():
+    combat = _combat({AVANT_GAUCHE: _ennemi("ENM_L_INCENDIAIRE")})
+    lanceur = combat.vaisseau.module_d_exemplaire("M2")
+    lanceur.statuts.ajouter(Statut.BOUCLIER, 1)
+
+    combat.finir_tour()
+
+    # Incendie 2, absorbe pour 1 par le bouclier : 1 PV perdu, puis l'incendie baisse de 1
+    assert lanceur.pv_combat == 19
+    assert lanceur.statuts[Statut.INCENDIE] == 1
+
+
+def test_le_mecano_repare_l_allie_le_plus_abime_sans_depasser_ses_pv_max():
+    pat, mecano = _ennemi(), _ennemi("ENM_LE_MECANO")
+    combat = _combat({AVANT_MID: pat, ARRIERE_MID: mecano})
+    pat.pv -= 3
+    mecano.pv -= 1
+
+    assert combat.intentions()[1].effets[0].cible_prevue is pat
+    combat.finir_tour()
+
+    assert pat.pv == pat.pv_max
+    reparation = next(e for e in combat.journal if e.nature == NatureEvenement.REPARATION)
+    assert (reparation.source, reparation.cible, reparation.valeur) == (mecano, pat, 3)
+
+
+def test_le_gros_canon_se_protege_se_prepare_puis_tire_et_recommence():
+    canon = _ennemi("ENM_LE_GROS_CANON")
+    combat = _combat({AVANT_GAUCHE: canon})
+    lanceur = combat.vaisseau.module_d_exemplaire("M2")
+
+    combat.finir_tour()  # tour 1 : bouclier
+    assert canon.statuts[Statut.BOUCLIER] > 0 and lanceur.pv_combat == 20
+    assert combat.intentions()[0].effets == ()  # tour 2 : il se prepare
+    combat.finir_tour()
+    assert lanceur.pv_combat == 20
+    combat.finir_tour()  # tour 3 : tir de 10 + 1 par tour = 12
+    assert lanceur.pv_combat == 20 - 12
+    assert [effet.effet.nature for effet in combat.intentions()[0].effets] == [NatureEffetEnnemi.BOUCLIER]
+
+
+def test_la_meche_frappe_de_plus_en_plus_fort():
+    combat = _combat({AVANT_GAUCHE: _ennemi("ENM_LA_MECHE")})
+
+    assert [combat.intentions()[0].effets[0].valeur for _ in range(3) if combat.finir_tour() is None] == [3, 5, 7]
+
+
+def _fuyard(id_ennemi="ENM_LE_MECANO"):
+    """Ennemi qui fuit (Ennemi.fuit), lu dans les ennemis figes pour les tests."""
+    return dataclasses.replace(_ennemi(id_ennemi), fuit=True)
+
+
+def test_les_derniers_ennemis_qui_fuient_partent_au_tour_10_et_le_combat_est_gagne():
+    """Decision utilisateur (2026-11-28) : Mecano et Petit Jean fuient s'ils sont les derniers en vie."""
+    mecano = _fuyard()
+    combat = _combat({AVANT_MID: mecano})
+    for _ in range(TOUR_DE_FUITE - 1):
+        combat.finir_tour()
+    assert combat.en_cours and combat.tour == TOUR_DE_FUITE
+
+    combat.finir_tour()
+
+    assert combat.etat == EtatCombat.VICTOIRE
+    assert mecano.en_fuite and not mecano.est_detruit()
+    assert combat.ennemis_detruits() == []  # il ne rapporte pas d'Argent
+    assert [e.nature for e in combat.journal[-2:]] == [NatureEvenement.FUITE, NatureEvenement.VICTOIRE]
+
+
+def test_un_fuyard_ne_part_pas_tant_qu_un_autre_ennemi_est_en_vie():
+    combat = _combat({AVANT_MID: _fuyard(), ARRIERE_MID: _ennemi()})
+    for _ in range(TOUR_DE_FUITE + 2):
+        combat.finir_tour()
+        if not combat.en_cours:
+            break
+
+    assert not any(e.en_fuite for e in combat.flotte.ennemis)
+
+
+def test_le_mecano_et_petit_jean_fuient_dans_le_jeu():
+    ennemis = charger_ennemis()
+    assert {i for i, e in ennemis.items() if e.fuit} == {"ENM_LE_MECANO", "ENM_PETIT_JEAN"}
+
+
 def test_les_valeurs_des_ennemis_montent_avec_le_tour():
     combat = _combat()
     for _ in range(3):
@@ -349,7 +468,8 @@ def test_miroir_pose_un_renvoi_sur_un_allie_de_la_ligne_avant():
     assert pat.statuts[Statut.RENVOI] == 5 and miroir.statuts[Statut.RENVOI] == 0
 
 
-def test_le_renvoi_dure_jusqu_au_tour_ennemi_suivant():
+def test_le_renvoi_baisse_de_un_par_tour_et_s_accumule():
+    """Decision utilisateur du 2026-11-28 : -1 par tour, comme les autres statuts."""
     miroir = _ennemi("ENM_MIROIR")
     combat = _combat({AVANT_MID: miroir})
     combat.finir_tour()
@@ -357,7 +477,7 @@ def test_le_renvoi_dure_jusqu_au_tour_ennemi_suivant():
 
     _en_main(combat)
     combat.finir_tour()
-    assert miroir.statuts[Statut.RENVOI] == 5  # retire a la fin du tour du joueur, puis repose
+    assert miroir.statuts[Statut.RENVOI] == 5 - 1 + 5  # -1 a la fin du tour du joueur, puis repose
 
 
 def test_intentions_etape_courante_valeur_du_tour_et_cible_prevue():
@@ -382,7 +502,7 @@ def test_modules_vises_proximite_tous_et_aucun():
             vises = combat.modules_vises(effet)
             if effet.effet.cible.name == "TOUS_MODULES":
                 assert vises == combat.vaisseau.modules_vivants()
-            elif effet.effet.cible.name == "PROXIMITE":
+            elif effet.effet.cible.name in ("PROXIMITE", "PRINCIPAL"):
                 assert vises == [effet.cible_prevue]
             else:
                 assert vises == []
@@ -682,7 +802,7 @@ def test_bouclier_reflechissant_renvoie_l_attaque_ennemie_a_l_attaquant():
     assert _evenements(combat, NatureEvenement.RENVOI)[0].cible is pat
 
 
-def test_le_renvoi_pose_par_une_carte_disparait_a_la_fin_du_tour_ennemi():
+def test_le_renvoi_pose_par_une_carte_baisse_de_un_a_la_fin_du_tour_ennemi():
     combat = _combat({AVANT_GAUCHE: _ennemi()})  # Pat vise le Lanceur, pas le principal
     (riposte,) = _en_main(combat, _carte("CRT_107"))
 
@@ -691,7 +811,7 @@ def test_le_renvoi_pose_par_une_carte_disparait_a_la_fin_du_tour_ennemi():
     assert principal.statuts[Statut.RENVOI] == _valeur("CRT_107", "renvoi")
     combat.finir_tour()
 
-    assert principal.statuts[Statut.RENVOI] == 0
+    assert principal.statuts[Statut.RENVOI] == _valeur("CRT_107", "renvoi") - 1
     assert principal.statuts[Statut.BOUCLIER] == _valeur("CRT_107", "bouclier") - 1
 
 

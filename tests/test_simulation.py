@@ -4,11 +4,13 @@ specs/simulation.md), branche sur le combat de la refonte (bot.py).
 """
 
 import random
+from fractions import Fraction
 
 from outils.simulation.bot import BotRecherche, jouer_combat
 from outils.simulation.partie_auto import _aventure_asteroides, _aventure_police, choisir_etape, jouer_partie
 from src.gameplay import deroulement
 from src.gameplay.combat import EtatCombat
+from src.gameplay.flotte import DifficultePrime
 from src.gameplay.module import charger_modules
 from src.gameplay.parcours import TypeEtape
 from src.gameplay.partie import DEGATS_ASTEROIDES, combat_depuis_partie, nouvelle_partie
@@ -18,6 +20,8 @@ def _combat_niveau_2(graine: int):
     partie = nouvelle_partie(random.Random(graine))
     deroulement.choisir_module(partie, charger_modules()["MOD_2"], random.Random(graine))
     deroulement.resoudre_carte_module(partie, None)
+    # Difficulte la plus basse : le test porte sur le bot, pas sur l'equilibrage
+    partie.prime = DifficultePrime(1, Fraction(1))
     return combat_depuis_partie(partie, random.Random(graine))
 
 
@@ -54,7 +58,9 @@ def test_politique_par_defaut_va_en_station_si_le_principal_est_bas_et_l_argent_
 def test_une_partie_complete_se_joue_jusqu_au_bout():
     resultat = jouer_partie(2, module_force="MOD_2")
 
-    assert resultat.niveau_atteint == 10
+    # Jusqu'au bout : victoire finale, ou defaite (principal detruit), sans erreur ni blocage
+    assert resultat.victoire_finale or resultat.pv_principal_fin == 0
+    assert resultat.niveau_atteint >= 2
     assert resultat.combats and all("ennemis" in combat for combat in resultat.combats)
     assert len(resultat.deck_fin) > 10
 

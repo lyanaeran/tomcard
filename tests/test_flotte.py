@@ -3,19 +3,26 @@ Tests unitaires pour src/gameplay/flotte.py (ennemis de la refonte sur la grille
 """
 
 import random
+from fractions import Fraction
 
 import pytest
 
 from src.gameplay.ennemi import charger_ennemis
 from src.gameplay.flotte import (
+    COEFFICIENTS_DEBUT,
+    COEFFICIENTS_SUITE,
     ID_BOSS,
     NOMBRE_ENNEMIS_ASTEROIDES,
+    NOMBRES_ENNEMIS_DEBUT,
+    NOMBRES_ENNEMIS_SUITE,
+    DifficultePrime,
     Flotte,
     flotte_asteroides,
     flotte_boss,
     flotte_prime,
-    nombre_ennemis_prime,
     placer_ennemis,
+    tirer_difficulte_prime,
+    tirer_difficultes_primes,
 )
 from src.gameplay.position import Ligne, Position, Colonne
 
@@ -73,8 +80,31 @@ def _lignes(flotte: Flotte, id_ennemi: str) -> list[Ligne]:
     return [flotte.cases_de(e)[0].ligne for e in flotte.ennemis if e.id == id_ennemi]
 
 
-def test_nombre_ennemis_prime_1_jusqu_au_niveau_5_puis_2():
-    assert [nombre_ennemis_prime(niveau) for niveau in range(1, 10)] == [1, 1, 1, 1, 1, 2, 2, 2, 2]
+def test_difficulte_prime_1_ou_2_ennemis_jusqu_a_x2_au_niveau_5_puis_1_a_3_jusqu_a_x3():
+    """Decisions utilisateur du 2026-11-28 (specs/refonte-ennemis.md) : coefficients ronds."""
+    debut = {tirer_difficulte_prime(5, random.Random(graine)) for graine in range(200)}
+    suite = {tirer_difficulte_prime(6, random.Random(graine)) for graine in range(200)}
+
+    assert {d.nombre_ennemis for d in debut} == set(NOMBRES_ENNEMIS_DEBUT) == {1, 2}
+    assert {d.coefficient for d in debut} == set(COEFFICIENTS_DEBUT) == {1, Fraction(3, 2), 2}
+    assert {d.nombre_ennemis for d in suite} == set(NOMBRES_ENNEMIS_SUITE) == {1, 2, 3}
+    assert {d.coefficient for d in suite} == set(COEFFICIENTS_SUITE) == {1, Fraction(3, 2), 2, Fraction(5, 2), 3}
+    assert all((d.coefficient * 2).denominator == 1 for d in debut | suite)
+
+
+def test_parmi_les_primes_d_un_niveau_il_y_en_a_toujours_une_a_x1():
+    """Decision utilisateur (2026-11-28) : le joueur a toujours un combat facile possible."""
+    for graine in range(100):
+        for niveau, nombre in ((3, 1), (3, 3), (7, 1), (7, 2), (7, 3)):
+            primes = tirer_difficultes_primes(niveau, nombre, random.Random(graine))
+            assert len(primes) == nombre == len(set(primes))
+            assert any(prime.coefficient == 1 for prime in primes)
+
+
+def test_barre_de_difficulte_vide_a_x1_pleine_a_x5():
+    assert DifficultePrime(1, Fraction(1)).remplissage == 0
+    assert DifficultePrime(1, Fraction(3)).remplissage == 0.5
+    assert DifficultePrime(1, Fraction(5)).remplissage == 1
 
 
 def test_placer_ennemis_protecteurs_a_l_avant_proteges_a_l_arriere():
@@ -106,13 +136,13 @@ def test_placer_ennemis_refuse_plus_de_6_ennemis_ou_un_ennemi_de_deux_cases():
         placer_ennemis([_ennemi(ID_BOSS)], random.Random(1))
 
 
-def test_flotte_prime_selon_le_niveau_sans_le_boss():
+def test_flotte_prime_selon_sa_difficulte_sans_le_boss():
     modeles = charger_ennemis()
     for graine in range(10):
-        for niveau, nombre in ((3, 1), (7, 2)):
-            flotte = flotte_prime(modeles, niveau, random.Random(graine))
+        for nombre, coefficient in ((1, Fraction(1)), (3, Fraction(5, 2))):
+            flotte = flotte_prime(modeles, DifficultePrime(nombre, coefficient), random.Random(graine))
             assert len(flotte.ennemis) == nombre
-            assert all(ennemi.id != ID_BOSS and ennemi.coefficient == 1 for ennemi in flotte.ennemis)
+            assert all(ennemi.id != ID_BOSS and ennemi.coefficient == coefficient for ennemi in flotte.ennemis)
 
 
 def test_flotte_asteroides_a_3_ennemis():

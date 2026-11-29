@@ -142,6 +142,9 @@ d'information :
   `config/cartes.json` avec ses valeurs actuelles (`Carte.description_affichee`), jamais un texte
   recomposé par l'affichage.
   Elle **finit par un point** (décision utilisateur, 2026-11-27 ; `tests/test_visuel_cartes.py`).
+  Elle ne répète pas les **lancements** de la carte, que l'icône « ×2 » de la barre du haut
+  affiche déjà (décision utilisateur, 2026-11-28 : Laser double et Missiles jumeaux disaient « deux
+  fois », ce qui laissait croire à 4 lancements).
 - **Planète commerciale** (parcours.md §2.2) : achat de cartes, pas encore codé.
 
 ---

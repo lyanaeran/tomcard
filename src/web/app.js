@@ -20,7 +20,7 @@ const DUREE_INFOBULLE_MODULE_MS = 4000;
 // Cache-Control, et Safari iOS garde volontiers une vieille version de ces
 // fichiers en cache malgre un rechargement simple. A incrementer a chaque
 // modification de app.js/bridge.py qui change le contrat entre les deux.
-const VERSION_CACHE = "110";
+const VERSION_CACHE = "116";
 
 // Emplacements des 4 modules equipes, mesures sur assets/modules/principal.png
 // (978x965) - memes reperes que _EMPLACEMENTS_MODULES_IMAGE dans
@@ -321,6 +321,8 @@ function construireLigneJournal(evenement) {
         case "REPETITION":
             return `${source}${texte(` : ${evenement.valeur} carte(s) lancée(s) une fois de plus`)}`;
         case "MODULE_DETRUIT":
+        case "FUITE":
+            return `${cible}${texte(" prend la fuite")}`;
         case "ENNEMI_DETRUIT":
             return `${cible}${texte(" détruit")}`;
         case "CARTES_HORS_SERVICE":
@@ -430,6 +432,14 @@ function texteEffetEnnemi(effet) {
         if (effet.cible === "TOUS") return `⚔ inflige ${effet.valeur} dégâts à chaque module${fois}`;
         return `⚔ inflige ${effet.valeur} dégâts à ${effet.cible_nom || "module le plus proche"}${fois}`;
     }
+    if (effet.nature === "INCENDIE" || effet.nature === "VERROUILLAGE") {
+        const [symbole, nom] = effet.nature === "INCENDIE" ? ["🔥", "Incendie"] : ["🔒", "Verrouillage"];
+        if (effet.cible === "TOUS") return `${symbole} pose ${nom} ${effet.valeur} sur chaque module${fois}`;
+        return `${symbole} pose ${nom} ${effet.valeur} sur ${effet.cible_nom || "module le plus proche"}${fois}`;
+    }
+    if (effet.nature === "REPARATION") {
+        return `🔧 répare ${effet.cible_nom || "un allié"} de ${effet.valeur}${fois}`;
+    }
     const soiMeme = effet.cible !== "ALLIE";
     if (effet.nature === "BOUCLIER") {
         return `🛡 ${soiMeme ? `se donne ${effet.valeur} de bouclier` : `donne ${effet.valeur} de bouclier à un allié de la ligne avant`}${fois}`;
@@ -445,7 +455,7 @@ function texteEffetEnnemi(effet) {
 // pastillesStatuts) ; le detail est dans l'infobulle.
 function texteEffetEnnemiCourt(effet) {
     const repetitions = effet.repetitions > 1 ? `×${effet.repetitions}` : "";
-    const symbole = { ATTAQUE: "⚔", BOUCLIER: "🛡", RENVOI: "↩" }[effet.nature] || "?";
+    const symbole = { ATTAQUE: "⚔", BOUCLIER: "🛡", RENVOI: "↩", INCENDIE: "🔥", VERROUILLAGE: "🔒", REPARATION: "🔧" }[effet.nature] || "?";
     return `${symbole}${effet.valeur}${repetitions}${effet.cible === "TOUS" ? " tous" : ""}`;
 }
 
@@ -484,16 +494,24 @@ function afficherInfobulle(idCase, typeCase) {
             lignes.push(`<div class="infobulle-titre-cycle">Prochain tour :</div>`);
             objet.menaces.forEach((menace) => {
                 const fois = menace.repetitions > 1 ? `, ${menace.repetitions} fois` : "";
-                lignes.push(`<div class="infobulle-etape-courante">⚔ ${menace.ennemi} inflige ${menace.valeur} dégâts${fois}</div>`);
+                // Ce que l'effet fera au module : degats, ou statut pose (memes textes que le PC,
+                // textes_combat.py:_action_menace)
+                const action = {
+                    INCENDIE: `🔥 ${menace.ennemi} pose Incendie ${menace.valeur}`,
+                    VERROUILLAGE: `🔒 ${menace.ennemi} pose Verrouillage ${menace.valeur}`,
+                }[menace.nature] || `⚔ ${menace.ennemi} inflige ${menace.valeur} dégâts`;
+                lignes.push(`<div class="infobulle-etape-courante">${action}${fois}</div>`);
             });
         }
     } else if (!objet.detruit) {
         // Une action du prochain tour par ligne, sous un titre qui la distingue des statuts actifs
         // (decision utilisateur, 2026-11-25 ; remplace "sans titre" du 2026-11-13)
-        if (objet.intention.length > 0) lignes.push(`<div class="infobulle-titre-cycle">Prochain tour :</div>`);
+        lignes.push(`<div class="infobulle-titre-cycle">Prochain tour :</div>`);
         objet.intention.forEach((effet) => {
             lignes.push(`<div class="infobulle-etape-courante">${texteEffetEnnemi(effet)}</div>`);
         });
+        // Etape sans effet : l'ennemi se prepare (Le Gros Canon)
+        if (objet.intention.length === 0) lignes.push('<div class="infobulle-etape-courante">⏳ se prépare</div>');
     }
     const panneau = document.getElementById("info-case");
     panneau.innerHTML = lignes.join("");
@@ -558,7 +576,9 @@ function classesCase(objet, typeCase, base) {
 
 // Intention de l'ennemi pour son prochain tour (refonte-branchement.md 4.3), sous son image.
 function rendreIntention(objet) {
-    if (objet.detruit || objet.intention.length === 0) return "";
+    if (objet.detruit) return "";
+    // Etape sans effet : l'ennemi se prepare (Le Gros Canon)
+    if (objet.intention.length === 0) return '<div class="intention">⏳</div>';
     return `<div class="intention">${objet.intention.map(texteEffetEnnemiCourt).join(" ")}</div>`;
 }
 
@@ -1594,26 +1614,51 @@ const LIBELLES_TYPE_ETAPE = {
     BOSS: ["assets/prochain_niveau/boss.png", "Boss", "Combattre le Boss !"],
 };
 
+// Difficulte d'une Prime (specs/refonte-ennemis.md) : une petite tete de mort par ennemi et une
+// barre vide a x1, pleine a x5, du vert au rouge, sans texte (decision utilisateur). Nombre et coefficient viennent du gameplay
+// (deroulement.difficultes_niveau, via bridge.py) : rien n'est calcule ici.
+function htmlDifficultePrime(difficulte) {
+    const tetes = Array.from({ length: difficulte.nombre_ennemis }, () =>
+        '<img class="tete-de-mort" src="assets/interface/icones/ennemi.png" alt="">'
+    ).join("");
+    const remplissage = Math.round(difficulte.remplissage * 100);
+    // Teinte du vert (120) au rouge (0) selon le remplissage
+    const teinte = Math.round(120 * (1 - difficulte.remplissage));
+    return `
+        <div class="difficulte-prime">
+            <span class="tetes-de-mort">${tetes}</span>
+            <span class="barre-difficulte"><span style="width: ${Math.max(remplissage, 4)}%; background: hsl(${teinte}, 75%, 45%)"></span></span>
+        </div>`;
+}
+
+// Propositions du niveau affiche (lues par les essais navigateur, outils/test_web/essais.js)
+let choixNiveauAffiche = null;
+
 function afficherChoixNiveau(resultat) {
+    choixNiveauAffiche = resultat;
     document.getElementById("titre-choix-niveau").textContent = "Choix du prochain niveau";
     document.getElementById("candidats-niveau").innerHTML = resultat.propositions
         .map((type, index) => {
             const [image, titre, description] = LIBELLES_TYPE_ETAPE[type];
-            return construireLigneChoixHtml(String(index), image, titre, description);
+            const difficulte = resultat.difficultes[index];
+            // Prime : seulement les tetes de mort et la barre, a la place du texte
+            const texte = difficulte ? htmlDifficultePrime(difficulte) : description;
+            return construireLigneChoixHtml(String(index), image, titre, texte);
         })
         .join("");
     document.querySelectorAll("#candidats-niveau .choix-aventure").forEach((element) => {
-        element.addEventListener("click", () => choisirEtape(resultat.propositions[Number(element.dataset.choix)]));
+        element.addEventListener("click", () => choisirEtape(Number(element.dataset.choix)));
     });
     masquerTousLesEcrans();
     document.getElementById("ecran-choix-niveau").classList.remove("cachee");
     actualiserBarreLaterale();
 }
 
-// Etape choisie : l'ecran a ouvrir (combat, Station, Aventure tiree...) est decide par
-// src/gameplay/deroulement.py (bridge.py:ecran_pour_etape_web).
-function choisirEtape(type) {
-    allerA({ partie: partieActive, ecran: appelerBridge("ecran_pour_etape_web", type) });
+// Proposition choisie (par son rang) : la difficulte d'une Prime est notee dans la partie et
+// l'ecran a ouvrir (combat, Station, Aventure tiree...) est decide par src/gameplay/deroulement.py
+// (bridge.py:choisir_etape_web).
+function choisirEtape(index) {
+    allerA(appelerBridge("choisir_etape_web", JSON.stringify(partieActive), index));
 }
 
 // Ecran de fin de combat (parcours, specs.md 2.1/6) : un candidat de recompense par module, deja

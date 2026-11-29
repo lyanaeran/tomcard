@@ -1,0 +1,341 @@
+{
+  "_commentaire": "Ennemis figes pour les tests de mecanique du combat (valeurs du 2026-11-28, avant la refonte des ennemis, plus les 6 nouveaux ennemis proposes) : ces tests ne doivent pas dependre du reglage de config/ennemis.json.",
+  "ennemis": [
+    {
+      "id": "ENM_PAT_LE_PIRATE",
+      "nom": "Pat le Pirate",
+      "image": "assets/ennemis/pat_le_pirate.png",
+      "taille": "S",
+      "pv": 50,
+      "valeurs": {
+        "degats": {
+          "base": 5,
+          "augmentation": 1,
+          "tous_les": 3
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "PROXIMITE"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_LE_NETTOYEUR",
+      "nom": "Le nettoyeur",
+      "image": "assets/ennemis/le_nettoyeur.png",
+      "taille": "S",
+      "placement": "PROTEGE_ARRIERE",
+      "pv": 25,
+      "valeurs": {
+        "degats": {
+          "base": 7,
+          "augmentation": 1,
+          "tous_les": 3
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "PROXIMITE",
+            "repetitions": 2
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_PETIT_JEAN",
+      "nom": "Petit Jean",
+      "image": "assets/ennemis/petit_jean.png",
+      "taille": "S",
+      "placement": "PROTECTEUR_AVANT",
+      "pv": 100,
+      "valeurs": {
+        "degats": {
+          "base": 2,
+          "augmentation": 1,
+          "tous_les": 3
+        },
+        "bouclier": {
+          "base": 6
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "PROXIMITE"
+          },
+          {
+            "nature": "BOUCLIER",
+            "valeur": "bouclier",
+            "cible": "SOI_MEME"
+          }
+        ],
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "PROXIMITE"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_LE_PUZZLE",
+      "nom": "Le puzzle",
+      "image": "assets/ennemis/le_puzzle.png",
+      "taille": "S",
+      "pv": 50,
+      "valeurs": {
+        "degats": {
+          "base": 5,
+          "augmentation": 1,
+          "tous_les": 3
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "TOUS_MODULES"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_MIROIR",
+      "nom": "Miroir",
+      "image": "assets/ennemis/miroir.png",
+      "taille": "S",
+      "pv": 50,
+      "valeurs": {
+        "degats": {
+          "base": 2,
+          "augmentation": 1,
+          "tous_les": 3
+        },
+        "renvoi": {
+          "base": 5
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "PROXIMITE"
+          },
+          {
+            "nature": "RENVOI",
+            "valeur": "renvoi",
+            "cible": "ALLIE_AVANT_SINON_ARRIERE"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_BOSS_PIRATES",
+      "nom": "Le Boss des pirates",
+      "image": "assets/ennemis/boss_pirates.png",
+      "taille": "M",
+      "emplacements": 2,
+      "pv": 150,
+      "valeurs": {
+        "degats": {
+          "base": 5,
+          "augmentation": 2,
+          "tous_les": 3
+        },
+        "bouclier": {
+          "base": 10
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "TOUS_MODULES"
+          }
+        ],
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "TOUS_MODULES"
+          }
+        ],
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "TOUS_MODULES"
+          },
+          {
+            "nature": "BOUCLIER",
+            "valeur": "bouclier",
+            "cible": "SOI_MEME"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_LA_MECHE",
+      "nom": "La Mèche",
+      "image": "assets/ennemis/pat_le_pirate.png",
+      "taille": "S",
+      "pv": 15,
+      "valeurs": {
+        "degats": {
+          "base": 1,
+          "augmentation": 2,
+          "tous_les": 1
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "PROXIMITE"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_LE_GROS_CANON",
+      "nom": "Le Gros Canon",
+      "image": "assets/ennemis/pat_le_pirate.png",
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "degats": {
+          "base": 10,
+          "augmentation": 1,
+          "tous_les": 1
+        },
+        "bouclier": {
+          "base": 6
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "BOUCLIER",
+            "valeur": "bouclier",
+            "cible": "SOI_MEME"
+          }
+        ],
+        [],
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "PROXIMITE"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_LE_TIREUR_D_ELITE",
+      "nom": "Le Tireur d'élite",
+      "image": "assets/ennemis/pat_le_pirate.png",
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "degats": {
+          "base": 3,
+          "augmentation": 1,
+          "tous_les": 3
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "ATTAQUE",
+            "valeur": "degats",
+            "cible": "PRINCIPAL"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_LE_SABOTEUR",
+      "nom": "Le Saboteur",
+      "image": "assets/ennemis/pat_le_pirate.png",
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "verrouillage": {
+          "base": 2,
+          "augmentation": 1,
+          "tous_les": 3
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "VERROUILLAGE",
+            "valeur": "verrouillage",
+            "cible": "PROXIMITE"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_L_INCENDIAIRE",
+      "nom": "L'Incendiaire",
+      "image": "assets/ennemis/pat_le_pirate.png",
+      "taille": "S",
+      "pv": 20,
+      "valeurs": {
+        "incendie": {
+          "base": 2,
+          "augmentation": 1,
+          "tous_les": 3
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "INCENDIE",
+            "valeur": "incendie",
+            "cible": "PROXIMITE"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ENM_LE_MECANO",
+      "nom": "Le Mécano",
+      "image": "assets/ennemis/pat_le_pirate.png",
+      "taille": "S",
+      "pv": 25,
+      "valeurs": {
+        "reparation": {
+          "base": 5,
+          "augmentation": 1,
+          "tous_les": 3
+        }
+      },
+      "actions": [
+        [
+          {
+            "nature": "REPARATION",
+            "valeur": "reparation",
+            "cible": "ALLIE_LE_PLUS_ABIME"
+          }
+        ]
+      ]
+    }
+  ]
+}

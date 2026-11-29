@@ -10,6 +10,8 @@ n'est compte, touche et joue qu'une fois.
 """
 
 import random
+from dataclasses import dataclass
+from fractions import Fraction
 
 from src.gameplay.ennemi import Ennemi, PlacementEnnemi
 from src.gameplay.position import Ligne, Position, Colonne
@@ -58,8 +60,9 @@ class Flotte:
         return list(self._ennemis)
 
     def ennemis_vivants(self) -> list[Ennemi]:
-        """Ennemis vivants dans l'ordre de jeu (decision utilisateur, specs.md 13.2.1)."""
-        return [ennemi for ennemi in self.ennemis if not ennemi.est_detruit()]
+        """Ennemis vivants dans l'ordre de jeu (decision utilisateur, specs.md 13.2.1), sans ceux qui
+        ont pris la fuite."""
+        return [ennemi for ennemi in self.ennemis if not ennemi.est_detruit() and not ennemi.en_fuite]
 
     def ennemis_vivants_de_ligne(self, ligne: Ligne) -> list[Ennemi]:
         return [ennemi for ennemi in self.ennemis_vivants() if any(
@@ -84,28 +87,81 @@ class Flotte:
         return self.cases_de(ennemi)[0].colonne
 
     def est_vide(self) -> bool:
-        """Tous les ennemis sont detruits : victoire."""
+        """Tous les ennemis sont detruits ou en fuite : victoire."""
         return not self.ennemis_vivants()
 
 
 # --- Composition des flottes du parcours (refonte-branchement.md 2, decision 4) ---
 
-# Nombre d'ennemis d'un combat Prime : 1 jusqu'au niveau 5 inclus, 2 ensuite (specs.md 2.1/13)
-NIVEAU_PRIME_DEUX_ENNEMIS = 6
+# Difficulte d'un combat Prime (specs/refonte-ennemis.md, decisions utilisateur du 2026-11-28) :
+# nombre d'ennemis et coefficient tires independamment, au moment des propositions du niveau, et
+# connus du joueur avant de choisir. Coefficients ronds (pas de 0,5) : ×2 au plus jusqu'au niveau 5,
+# ×3 jusqu'au niveau 9. Apres le niveau 10 : comme les niveaux 6 a 9, a definir (valeur inventee).
+DERNIER_NIVEAU_DEBUT = 5
+NOMBRES_ENNEMIS_DEBUT = (1, 2)
+COEFFICIENTS_DEBUT = (Fraction(1), Fraction(3, 2), Fraction(2))
+NOMBRES_ENNEMIS_SUITE = (1, 2, 3)
+# x1 a x3 (decision utilisateur du 2026-11-28)
+COEFFICIENTS_SUITE = (Fraction(1), Fraction(3, 2), Fraction(2), Fraction(5, 2), Fraction(3))
+# Il y a toujours au moins une Prime a ce coefficient parmi celles d'un niveau (decision
+# utilisateur du 2026-11-28 : le joueur a toujours un combat facile possible)
+COEFFICIENT_GARANTI = Fraction(1)
+# Barre de difficulte affichee au choix du niveau : vide a ×1, pleine a ×5 (decision utilisateur)
+COEFFICIENT_BARRE_PLEINE = Fraction(5)
 # Combat "Affronter les pirates" de l'Aventure Asteroides (specs.md 2.5)
 NOMBRE_ENNEMIS_ASTEROIDES = 3
 # Boss des niveaux multiples de 10 (specs.md 2.3/13) : un seul pour l'instant
 ID_BOSS = "ENM_BOSS_PIRATES"
-# Coefficient de difficulte des ennemis du parcours : 1 pour l'instant (decision 4), a regler
-# par niveau apres le branchement
+# Coefficient du Boss et des Asteroides : 1 (seules les Primes ont une difficulte tiree)
 COEFFICIENT_PARCOURS = 1
 
 CASES_AVANT = tuple(Position(Ligne.AVANT, colonne) for colonne in Colonne)
 CASES_ARRIERE = tuple(Position(Ligne.ARRIERE, colonne) for colonne in Colonne)
 
 
-def nombre_ennemis_prime(niveau: int) -> int:
-    return 1 if niveau < NIVEAU_PRIME_DEUX_ENNEMIS else 2
+@dataclass(frozen=True)
+class DifficultePrime:
+    """Difficulte d'un combat Prime, connue au choix du niveau : nombre d'ennemis et coefficient
+    (combat.md 13.1.4) applique a chacun."""
+
+    nombre_ennemis: int
+    coefficient: Fraction
+
+    @property
+    def remplissage(self) -> float:
+        """Part de la barre de difficulte remplie : 0 a ×1, 1 a COEFFICIENT_BARRE_PLEINE."""
+        return float((self.coefficient - 1) / (COEFFICIENT_BARRE_PLEINE - 1))
+
+
+def difficultes_possibles(niveau: int) -> list[DifficultePrime]:
+    """Toutes les difficultes de Prime de ce niveau : chaque nombre d'ennemis avec chaque coefficient."""
+    debut = niveau <= DERNIER_NIVEAU_DEBUT
+    return [
+        DifficultePrime(nombre, coefficient)
+        for nombre in (NOMBRES_ENNEMIS_DEBUT if debut else NOMBRES_ENNEMIS_SUITE)
+        for coefficient in (COEFFICIENTS_DEBUT if debut else COEFFICIENTS_SUITE)
+    ]
+
+
+def tirer_difficulte_prime(niveau: int, aleatoire: random.Random) -> DifficultePrime:
+    """Nombre d'ennemis et coefficient d'une Prime de ce niveau, tires independamment (sans la
+    garantie d'une Prime facile, qui porte sur les propositions d'un niveau)."""
+    return aleatoire.choice(difficultes_possibles(niveau))
+
+
+def tirer_difficultes_primes(niveau: int, nombre: int, aleatoire: random.Random) -> list[DifficultePrime]:
+    """Difficultes de `nombre` Primes proposees au meme niveau, toutes differentes par le nombre
+    d'ennemis ou le coefficient, dont au moins une a COEFFICIENT_GARANTI (decisions utilisateur du
+    2026-11-28)."""
+    if nombre == 0:
+        return []
+    possibles = difficultes_possibles(niveau)
+    faciles = [d for d in possibles if d.coefficient == COEFFICIENT_GARANTI]
+    garantie = aleatoire.choice(faciles)
+    autres = aleatoire.sample([d for d in possibles if d != garantie], nombre - 1)
+    tirage = [garantie, *autres]
+    aleatoire.shuffle(tirage)
+    return tirage
 
 
 def ennemis_standard(modeles: dict[str, Ennemi]) -> list[Ennemi]:
@@ -137,15 +193,18 @@ def placer_ennemis(ennemis: list[Ennemi], aleatoire: random.Random) -> Flotte:
     return Flotte(places)
 
 
-def _tirer_ennemis(modeles: dict[str, Ennemi], nombre: int, aleatoire: random.Random) -> list[Ennemi]:
+def _tirer_ennemis(
+    modeles: dict[str, Ennemi], nombre: int, aleatoire: random.Random, coefficient: Fraction | int = COEFFICIENT_PARCOURS
+) -> list[Ennemi]:
     """`nombre` ennemis standard tires au hasard (avec remise), prets pour le combat."""
     pool = ennemis_standard(modeles)
-    return [aleatoire.choice(pool).pour_combat(COEFFICIENT_PARCOURS) for _ in range(nombre)]
+    return [aleatoire.choice(pool).pour_combat(coefficient) for _ in range(nombre)]
 
 
-def flotte_prime(modeles: dict[str, Ennemi], niveau: int, aleatoire: random.Random) -> Flotte:
-    """Flotte d'un combat Prime : nombre_ennemis_prime(niveau) ennemis tires et places."""
-    return placer_ennemis(_tirer_ennemis(modeles, nombre_ennemis_prime(niveau), aleatoire), aleatoire)
+def flotte_prime(modeles: dict[str, Ennemi], difficulte: DifficultePrime, aleatoire: random.Random) -> Flotte:
+    """Flotte d'un combat Prime : ennemis tires au hasard selon sa difficulte, et places."""
+    ennemis = _tirer_ennemis(modeles, difficulte.nombre_ennemis, aleatoire, difficulte.coefficient)
+    return placer_ennemis(ennemis, aleatoire)
 
 
 def flotte_asteroides(modeles: dict[str, Ennemi], aleatoire: random.Random) -> Flotte:
