@@ -2131,3 +2131,40 @@ body {
     bottom: 0;
 }
 
+
+/* TEMPORAIRE (demande utilisateur du 2026-11-29) : cadres de mise au point pour voir le placement
+   des modules et des ennemis sur la version web. A retirer une fois le placement regle. outline
+   (et pas border) : ne decale rien dans la mise en page.
+   - pointilles jaunes : la case d'un ennemi ; trait rouge : son image
+   - pointilles cyan : l'emplacement d'un module ; trait vert : son image
+   - trait blanc : l'image du vaisseau (principal)
+   - pointilles gris : une case ennemie vide */
+.case.ennemi {
+    outline: 1px dashed #ffd43b;
+    outline-offset: -1px;
+}
+
+.case.ennemi > img {
+    outline: 1px solid #ff4d4d;
+    outline-offset: -1px;
+}
+
+.case.emplacement-module {
+    outline: 1px dashed #22d3ee;
+    outline-offset: -1px;
+}
+
+.case.emplacement-module > img {
+    outline: 1px solid #40c057;
+    outline-offset: -1px;
+}
+
+.vaisseau-base > .image-vaisseau {
+    outline: 1px solid #ffffff;
+    outline-offset: -1px;
+}
+
+.grille-ennemis .case-vide {
+    outline: 1px dashed #868e96;
+    outline-offset: -1px;
+}
