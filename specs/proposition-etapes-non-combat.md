@@ -61,13 +61,16 @@ Sur une partie (niveaux 2 à 9, 22 propositions tirées), la Planète commercial
 | 5 | Fréquence de la Planète | **Garantie au niveau 7 et 1 chance sur 15** ailleurs |
 | 6 | Trois lunes, Réparer | **+20 PV** au principal |
 | 7 | Station service | **Mettre à jour : palier 2 à 20 €, palier 3 à 40 €** ; Améliorer reste à 20 € sans plafond, les autres actions sont inchangées |
-| 8 | Deck vide | **Ne pas proposer la Police** quand le deck est vide (pas de minimum de deck) |
+| 8 | Deck vide | **Ne pas proposer la Police** quand le deck est vide ; complété par la décision 14 |
 | 9 | Nouvelles Aventures | **2 ou 3 idées** dans ce document (§4), non décidées |
 | 9 bis | Tirage relançable | **Tirage fixe** : type d'Aventure, carte de la Police et vitrine de la Planète tirés avec la graine de la partie et le niveau |
 | 10 | Prix de Recycler | **25 €** |
 | 11 | Prix en promotion | **Commune 10 €, Rare 20 €, Légendaire 35 €** |
 | 12 | Rattachement d'une carte achetée | **Au module de sa ligne** |
 | 13 | État de la Planète | **Sauvegardé dans la partie** (cartes vendues, Recycler utilisé) |
+| 14 | Deck minimum | **5 cartes** : en dessous, Bricoler, Recycler et Confiscation sont refusés |
+| 15 | Idées d'Aventures (§4) | **Les trois sont gardées** (Épave, Contrebandier, Signal de détresse) pour une conception dédiée ; valeurs encore inventées |
+| 16 | Simulation | **500 parties** une fois le lot 2 codé, pour mesurer l'Argent gagné et dépensé |
 
 ## 2. Planète commerciale
 
@@ -95,6 +98,8 @@ Sur une partie (niveaux 2 à 9, 22 propositions tirées), la Planète commercial
 - **Recycler une carte** (décision utilisateur) : retire du deck une carte choisie par le joueur,
   **une fois par visite**, pour **25 €** (décision utilisateur). Même sélection que Bricoler (Trois
   lunes) : cartes regroupées par carte et par module.
+- **Deck minimum** (décision utilisateur) : Recycler est refusé (sans payer) si le deck compte
+  5 cartes ou moins.
 - **Sortie** : un bouton « J'ai terminé » passe au niveau suivant, comme aujourd'hui.
 
 ### 2.2 Exemples chiffrés
@@ -148,7 +153,11 @@ Sur une partie (niveaux 2 à 9, 22 propositions tirées), la Planète commercial
 ### 3.3 Aventure Police
 
 - **Deck vide** : la Police n'est **pas tirée** (décision utilisateur) ; le tirage de l'Aventure
-  se fait alors entre Trois lunes et Astéroïdes.
+  se fait alors entre Trois lunes et Astéroïdes. Avec le deck minimum (§3.5), ce cas ne devrait
+  plus arriver : la règle reste comme garde-fou.
+- **Deck de 5 cartes ou moins** : Confiscation est refusée ; restent Mettre aux normes et
+  Détourner l'attention (*proposition* : si Mettre aux normes est aussi impossible faute
+  d'Argent, un bouton « Continuer » laisse partir sans rien perdre).
 - Rien d'autre ne change.
 
 ### 3.4 Tirage fixe (décision utilisateur)
@@ -161,9 +170,17 @@ Sur une partie (niveaux 2 à 9, 22 propositions tirées), la Planète commercial
   vendues, Recycler utilisé ; décision utilisateur) : une reprise ne remet pas en vente une carte
   achetée ni le Recycler.
 
-## 4. Idées de nouvelles Aventures (propositions, non décidées)
+### 3.5 Deck minimum (décision utilisateur, 2026-12-11)
 
-Valeurs inventées. ✱ = mécanique qui n'existe pas encore dans le moteur.
+- Le deck ne peut pas descendre **sous 5 cartes** (une main pleine) : Bricoler (Trois lunes),
+  Confiscation (Police) et Recycler (Planète) sont refusés sans effet ni paiement quand le deck
+  compte 5 cartes ou moins. L'écran grise le choix d'après la réponse du gameplay
+  (`DECK_MINIMUM = 5`, `ResultatAchat.DECK_MINIMUM` ou équivalent).
+
+## 4. Idées de nouvelles Aventures
+
+Les trois idées sont **gardées pour une conception dédiée** (décision utilisateur, 2026-12-11) ;
+leurs choix et valeurs restent des **propositions** (valeurs inventées). ✱ = mécanique qui n'existe pas encore dans le moteur.
 
 **Épave à la dérive** — « Une épave silencieuse dérive devant vous. Les soutes ont l'air intactes…
 les systèmes de défense aussi, peut-être. »
@@ -231,20 +248,18 @@ d'une étape à l'autre dans la partie : non évalué.
 - Fréquences : Planète au niveau 7 ; Police jamais tirée avec un deck vide ; même Aventure après
   reprise.
 - Station : palier 3 à 40 € ; Trois lunes : +20 PV.
+- Deck minimum : Bricoler, Confiscation et Recycler refusés à 5 cartes.
 
 ### 5.4 Ordre de réalisation (une PR par lot)
 
 | Lot | Contenu |
 |---|---|
-| 1 | Valeurs et règles simples : Mettre à jour 20/40 €, Trois lunes +20 PV, Police exclue si deck vide, tirage fixe des Aventures (`pytest` + vérification PC et web des écrans touchés) |
-| 2 | Planète, partie gameplay : vitrine, achat, Recycler, fréquences (`pytest`) |
+| 1 | Valeurs et règles simples : Mettre à jour 20/40 €, Trois lunes +20 PV, deck minimum de 5 cartes, Police exclue si deck vide, tirage fixe des Aventures (`pytest` + vérification PC et web des écrans touchés) |
+| 2 | Planète, partie gameplay : vitrine, achat, Recycler, fréquences (`pytest`), puis simulation de 500 parties (Argent gagné et dépensé ; la politique de simulation doit apprendre à acheter) |
 | 3 | Planète, écrans PC et web, images (cadenas, Recycler, fond) |
-| 4 | Nouvelles Aventures, si l'utilisateur en retient |
+| 4 | Nouvelles Aventures (Épave, Contrebandier, Signal de détresse), après leur conception dédiée |
 
 ## 6. Questions ouvertes
 
-1. **Deck vide en combat** : la Police n'est plus tirée, mais Bricoler et Recycler peuvent encore
-   vider le deck ; que se passe-t-il au combat suivant ? (non traité par la décision 8)
-2. **Nouvelles Aventures** (§4) : lesquelles garder, et avec quelles valeurs ?
-3. **Simulation** : une fois le lot 2 codé, mesurer l'Argent réellement gagné et dépensé
-   (proposition : 2 000 parties, quelques minutes ; à lancer seulement avec ton accord).
+Aucune pour la Planète et la revue des étapes (toutes tranchées le 2026-12-11). Restent à
+concevoir : les trois nouvelles Aventures (§4), dans une proposition dédiée.
