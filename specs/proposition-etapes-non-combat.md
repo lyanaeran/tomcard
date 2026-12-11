@@ -64,6 +64,10 @@ Sur une partie (niveaux 2 à 9, 22 propositions tirées), la Planète commercial
 | 8 | Deck vide | **Ne pas proposer la Police** quand le deck est vide (pas de minimum de deck) |
 | 9 | Nouvelles Aventures | **2 ou 3 idées** dans ce document (§4), non décidées |
 | 9 bis | Tirage relançable | **Tirage fixe** : type d'Aventure, carte de la Police et vitrine de la Planète tirés avec la graine de la partie et le niveau |
+| 10 | Prix de Recycler | **25 €** |
+| 11 | Prix en promotion | **Commune 10 €, Rare 20 €, Légendaire 35 €** |
+| 12 | Rattachement d'une carte achetée | **Au module de sa ligne** |
+| 13 | État de la Planète | **Sauvegardé dans la partie** (cartes vendues, Recycler utilisé) |
 
 ## 2. Planète commerciale
 
@@ -83,22 +87,21 @@ Sur une partie (niveaux 2 à 9, 22 propositions tirées), la Planète commercial
   et ne peut pas être achetée. Elle montre ce qu'une mise à jour à la Station ouvrirait.
 - **Prix** (décision utilisateur) : Commune 15 €, Rare 30 €, Légendaire 50 €.
 - **Promotion** (décision utilisateur) : dans chaque ligne, une des 3 cartes, tirée au hasard,
-  est à **−30 %**, même si elle est sous cadenas. Prix arrondis au plus proche, la demie vers le
-  haut (*proposition*) : **Commune 11 €, Rare 21 €, Légendaire 35 €**.
+  est à **−30 %**, même si elle est sous cadenas. Prix fixés (décision utilisateur) : **Commune
+  10 €, Rare 20 €, Légendaire 35 €**.
 - **Achat** : le joueur peut acheter autant de cartes qu'il veut, tant qu'il a l'Argent. Une carte
-  achetée est **rattachée au module de sa ligne** (*proposition*, déduite de la présentation par
-  ligne ; remplace pour la Planète la règle provisoire « rattachée au principal »,
+  achetée est **rattachée au module de sa ligne** (décision utilisateur ; remplace pour la Planète la règle provisoire « rattachée au principal »,
   modules-cartes.md §12.4) et sa place affiche « Vendu ».
 - **Recycler une carte** (décision utilisateur) : retire du deck une carte choisie par le joueur,
-  **une fois par visite**, pour **25 €** (*valeur inventée*). Même sélection que Bricoler (Trois
+  **une fois par visite**, pour **25 €** (décision utilisateur). Même sélection que Bricoler (Trois
   lunes) : cartes regroupées par carte et par module.
 - **Sortie** : un bouton « J'ai terminé » passe au niveau suivant, comme aujourd'hui.
 
 ### 2.2 Exemples chiffrés
 
 - **Niveau 4, principal palier 1, Lanceur palier 1, 32 €** : ligne du principal = 2 Communes
-  (15 €, dont une en promo à 11 €) + 1 Rare sous cadenas ; ligne du Lanceur = 3 Communes. Le
-  joueur peut prendre 2 Communes (11 + 15 = 26 €), ou une Commune et recycler une carte de Base
+  (15 €, dont une en promo à 10 €) + 1 Rare sous cadenas ; ligne du Lanceur = 3 Communes. Le
+  joueur peut prendre 2 Communes (10 + 15 = 25 €), ou une Commune et recycler une carte de Base
   (15 + 25 = 40 € : trop cher).
 - **Niveau 7, Lanceur palier 2, 70 €** : une Rare du Lanceur à 30 € et une Commune à 15 € (45 €),
   ou garder l'Argent pour la Station du niveau 9 (palier 3 à 40 €).
@@ -154,10 +157,9 @@ Sur une partie (niveaux 2 à 9, 22 propositions tirées), la Planète commercial
   de la Planète** sont tirés avec la graine de la partie et le niveau (`aleatoire_pour_niveau`,
   parcours.md §2.4), avec un suffixe propre à chaque tirage pour qu'ils soient indépendants.
   Quitter puis reprendre redonne le même résultat.
-- *Proposition* : sauvegarder dans la partie ce qui a été fait à la Planète du niveau courant
-  (cartes achetées, Recycler utilisé), pour qu'une reprise ne remette pas en vente une carte
-  achetée ni le Recycler. Sans ça, un joueur peut racheter la même carte (il repaie) ou recycler
-  une seconde fois (il repaie aussi) : peu grave.
+- **Ce qui a été fait à la Planète du niveau courant est sauvegardé dans la partie** (cartes
+  vendues, Recycler utilisé ; décision utilisateur) : une reprise ne remet pas en vente une carte
+  achetée ni le Recycler.
 
 ## 4. Idées de nouvelles Aventures (propositions, non décidées)
 
@@ -206,7 +208,8 @@ d'une étape à l'autre dans la partie : non évalué.
     `VERROUILLEE`, `DEJA_VENDUE`), même principe que `ResultatStation` : l'écran affiche la raison,
     ne revérifie rien ;
   - `recycler_carte(partie, etat, carte_possedee) -> ResultatAchat` ;
-  - `EtatPlanete` (vitrine, cartes vendues, recyclage utilisé), comme `EtatAventurePolice`.
+  - `EtatPlanete` (vitrine, cartes vendues, recyclage utilisé), **sauvegardé dans `Partie`** pour le
+    niveau courant (contrairement à `EtatAventurePolice`, jamais persisté).
 - `partie.py` : coût de Mettre à jour selon le palier (`COUTS_MISE_A_JOUR = {2: 20, 3: 40}`),
   `PV_REPARATION_VAISSEAU = 20`.
 - `deroulement.py` : `Ecran.PLANETE_COMMERCIALE` ouvre le nouvel écran au lieu de l'écran
@@ -240,15 +243,8 @@ d'une étape à l'autre dans la partie : non évalué.
 
 ## 6. Questions ouvertes
 
-1. **Rattachement** d'une carte achetée au module de sa ligne : confirmé ? (déduit de la
-   présentation par ligne, pas demandé explicitement.)
-2. **Recycler à 25 €** : le prix convient-il ? (une carte de Base retirée vaut-elle plus ou moins
-   qu'une Commune achetée à 15 € ?)
-3. **Promo arrondie** à 11 / 21 / 35 € : ou des prix ronds (10 / 20 / 35 €) ?
-4. **Sauvegarde de l'état de la Planète** (§3.4) : utile, ou on accepte qu'une reprise remette la
-   vitrine à neuf ?
-5. **Deck vide en combat** : la Police n'est plus tirée, mais Bricoler et Recycler peuvent encore
+1. **Deck vide en combat** : la Police n'est plus tirée, mais Bricoler et Recycler peuvent encore
    vider le deck ; que se passe-t-il au combat suivant ? (non traité par la décision 8)
-6. **Nouvelles Aventures** (§4) : lesquelles garder, et avec quelles valeurs ?
-7. **Simulation** : une fois le lot 2 codé, mesurer l'Argent réellement gagné et dépensé
+2. **Nouvelles Aventures** (§4) : lesquelles garder, et avec quelles valeurs ?
+3. **Simulation** : une fois le lot 2 codé, mesurer l'Argent réellement gagné et dépensé
    (proposition : 2 000 parties, quelques minutes ; à lancer seulement avec ton accord).
