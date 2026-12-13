@@ -119,6 +119,8 @@ Sur une partie (niveaux 2 à 9, 22 propositions tirées), la Planète commercial
   aux niveaux 5 et 9) ; le joueur garde le choix.
 - **Ailleurs** : 1/30 Station service, **1/15 Planète commerciale**, 1/10 Aventure, reste
   **4/5 Prime** (au lieu de 5/6).
+  Si le Tournoi est retenu ([proposition-tournoi.md](proposition-tournoi.md), 1/30 à partir du
+  niveau 3), la Prime descend à **23/30** à partir de ce niveau.
 - Effet : environ **2,4 Planètes proposées par partie** (1 garantie + 21 propositions libres × 1/15),
   au moins une dans toutes les parties ; un peu moins de Primes, donc un peu moins d'Argent et de
   cartes gagnés (*non simulé*).
